@@ -5,15 +5,17 @@ import './App.css'
 type Page = 'home' | 'charts' | 'news' | 'story' | 'podcast' | 'contact' | 'story-tip' | 'kinyarwanda' | 'login' | 'dashboard'
 type Route = { page: Page; section: string }
 type SiteLanguage = 'en' | 'rw'
-type StoryCategory = 'Local entertainment' | 'International' | 'Sports'
+type StoryCategory = 'Local entertainment' | 'International' | 'Sports' | 'Fashion' | 'Culture'
 type StoryStatus = 'draft' | 'submitted' | 'approved' | 'rejected' | 'published'
-type UserRole = 'Admin' | 'Chief Editor' | 'Journalist'
+type UserRole = 'Admin' | 'Chief Editor' | 'Journalist' | 'Web Manager'
 type PodcastCategory = StoryCategory | 'Music' | 'Other'
 type Story = {
   id: string
   authorId: string
   status: StoryStatus
   category: StoryCategory
+  language?: 'en' | 'rw'
+  categories?: StoryCategory[]
   title: string
   summary: string
   body?: string
@@ -43,15 +45,39 @@ type SiteSettings = {
   socialYouTube: string
   socialTikTok: string
   socialFacebook: string
-  logoUrl: string
+  logoMedia: string
+  logoUrl?: string
   headerAdLabel: string
   headerAdMedia: string
+  headerAdUrl: string
+  secondaryAdMedia: string
+  secondaryAdUrl: string
+  rightRailAdMediaOne: string
+  rightRailAdMediaOneUrl: string
+  rightRailAdMediaTwo: string
+  rightRailAdMediaTwoUrl: string
   sponsorLabel: string
   sponsorUrl: string
+  sponsorMedia: string
   seoTitle: string
   seoDescription: string
-  adRevenue: string
+  rwBrandName?: string
+  rwMotto?: string
+  rwAnnouncement?: string
+  rwHeaderKicker?: string
+  rwMastheadDescriptor?: string
+  rwHomeStoriesEyebrow?: string
+  rwHomeUpdatesEyebrow?: string
+  rwHomeUpdatesTitle?: string
+  rwChartIntro?: string
+  rwPodcastIntro?: string
+  rwContactIntro?: string
+  rwSponsorLabel?: string
+  rwHeaderAdLabel?: string
+  rwSeoTitle?: string
+  rwSeoDescription?: string
 }
+type AdMediaField = 'headerAdMedia' | 'secondaryAdMedia' | 'rightRailAdMediaOne' | 'rightRailAdMediaTwo' | 'sponsorMedia' | 'logoMedia'
 type FeedbackMessage = {
   id: string
   storyId: string
@@ -83,6 +109,7 @@ type StorySubmission = {
   email: string
   title: string
   category: StoryCategory
+  categories?: StoryCategory[]
   details: string
   imageDataUrls: string[]
   videoLink: string
@@ -113,6 +140,7 @@ type HotPick = {
   genre: string
   cover: string
   link: string
+  position?: number
   createdAt: string
 }
 type ChartEntryStatus = 'draft' | 'submitted' | 'published'
@@ -126,8 +154,10 @@ type ChartEntry = {
   cover: string
   releaseDate: string
   createdAt: string
+  previousPosition?: number
+  position?: number
 }
-type ChartRow = { id?: string; artist: string; title: string; movement?: string; cover?: string; releaseDate?: string }
+type ChartRow = { id?: string; artist: string; title: string; movement?: string; previousPosition?: number; position?: number; cover?: string; releaseDate?: string }
 type DashboardUser = {
   id: string
   name: string
@@ -157,14 +187,21 @@ const defaultSettings: SiteSettings = {
   socialYouTube: 'https://www.youtube.com/',
   socialTikTok: 'https://www.tiktok.com/',
   socialFacebook: 'https://www.facebook.com/',
-  logoUrl: '',
+  logoMedia: '',
   headerAdLabel: 'Header banner · 728 × 60',
   headerAdMedia: '',
+  headerAdUrl: '',
+  secondaryAdMedia: '',
+  secondaryAdUrl: '',
+  rightRailAdMediaOne: '',
+  rightRailAdMediaOneUrl: '',
+  rightRailAdMediaTwo: '',
+  rightRailAdMediaTwoUrl: '',
   sponsorLabel: 'Main sponsor placement',
   sponsorUrl: '',
+  sponsorMedia: '',
   seoTitle: 'LEAF Entertainment | Let ’Em All Fly.',
   seoDescription: 'Entertainment, music, sport and culture from LEAF Entertainment.',
-  adRevenue: '0',
 }
 const feedbackPlaceholders: FeedbackMessage[] = [
   { id: 'sample-1', storyId: 'local-voices', storyTitle: 'The new voices giving homegrown music its next big moment', authorId: 'seed-editor', name: 'Sample reader', email: 'reader@example.com', message: 'I would love to see more independent artists featured in the local charts.', received: 'Today, 09:42' },
@@ -216,6 +253,7 @@ const defaultPodcastEpisodes: PodcastEpisode[] = [
 
 const chartPages = [
   { slug: 'local-songs', label: 'Top 10 Local Songs' },
+  { slug: 'east-african-songs', label: 'Top East African Songs' },
   { slug: 'local-albums', label: 'Top 10 Local Albums' },
   { slug: 'international-songs', label: 'International Charts' },
   { slug: 'international-albums', label: 'Top International Albums' },
@@ -223,9 +261,11 @@ const chartPages = [
 const chartNavPages = [...chartPages, { slug: 'hot-picks', label: '🔥 LEAF Hot Picks' }]
 
 const newsPages = [
-  { slug: 'local', label: 'Local Entertainment' },
+  { slug: 'local', label: 'Local' },
   { slug: 'international', label: 'International' },
   { slug: 'sports', label: 'Sports' },
+  { slug: 'fashion', label: 'Fashion' },
+  { slug: 'culture', label: 'Culture' },
 ]
 
 const defaultStories: Story[] = [
@@ -396,6 +436,34 @@ const demoStories: Story[] = [
     publishedAt: '2026-11-16T10:00:00.000Z',
     href: '#/news/sports',
   },
+  {
+    id: 'demo-news-fashion-1',
+    authorId: 'seed-editor',
+    status: 'published',
+    category: 'Fashion',
+    title: 'Made in Rwanda clothing steps onto the Paris Fashion Week stage',
+    summary: 'Rwandan designers present locally made textiles and contemporary silhouettes to an international fashion audience.',
+    body: 'This sample fashion story explores how Made in Rwanda clothing designers are bringing local craftsmanship, modern tailoring and new creative partnerships to Paris Fashion Week.',
+    image: 'https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=1500&q=85',
+    imageAlt: 'Colorful clothing displayed at a fashion show',
+    createdAt: '2026-11-18T09:00:00.000Z',
+    publishedAt: '2026-11-18T09:00:00.000Z',
+    href: '#/news/fashion',
+  },
+  {
+    id: 'demo-news-culture-1',
+    authorId: 'seed-editor',
+    status: 'published',
+    category: 'Culture',
+    title: 'Rwanda Heritage and Gakondo songs keep memory alive',
+    summary: 'Musicians and culture keepers bring Rwanda’s heritage and Gakondo songs to new generations through performance and shared stories.',
+    body: 'This sample culture feature looks at Rwanda Heritage through Gakondo music, traditional instruments and the voices working to preserve and renew inherited songs.',
+    image: 'https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=1500&q=85',
+    imageAlt: 'Musicians performing traditional music at a cultural event',
+    createdAt: '2026-11-18T08:45:00.000Z',
+    publishedAt: '2026-11-18T08:45:00.000Z',
+    href: '#/news/culture',
+  },
 ]
 
 function readStoredValue<T>(key: string, fallback: T): T {
@@ -429,8 +497,138 @@ function getTranslatableTextNodes(root: HTMLElement) {
   return nodes
 }
 
-function isStringArray(value: unknown): value is string[] {
-  return Array.isArray(value) && value.every((item) => typeof item === 'string')
+function getTranslatableAttributes(root: HTMLElement) {
+  const targets: { element: Element; attribute: string; value: string }[] = []
+  root.querySelectorAll('[placeholder],[aria-label],[title],[alt]').forEach((element) => {
+    if (element.closest('[data-translation-skip],script,style,noscript,svg,iframe,code,pre')) return
+    for (const attribute of ['placeholder', 'aria-label', 'title', 'alt']) {
+      const value = element.getAttribute(attribute)
+      if (value?.trim() && /\p{L}/u.test(value)) targets.push({ element, attribute, value })
+    }
+  })
+  return targets
+}
+
+const kinyarwandaTranslations: Record<string, string> = {
+  'Home': 'Ahabanza',
+  'Charts': 'Imbonerahamwe',
+  'News': 'Amakuru',
+  'Podcast': 'Ibiganiro',
+  'Contact': 'Twandikire',
+  'Dashboard': 'Ikibaho',
+  'Menu': 'Ibirimo',
+  'Close menu': 'Funga ibirimo',
+  'English': 'Icyongereza',
+  'Kinyarwanda': 'Ikinyarwanda',
+  'Choose website language': 'Hitamo ururimi rw\'urubuga',
+  'Search news by keyword': 'Shakisha amakuru ukoresheje ijambo',
+  'Search': 'Shakisha',
+  'Search news...': 'Shakisha amakuru...',
+  'THE LATEST': 'IBISHYA',
+  'THE LEAF CHARTS': 'IMBONERAHAMWE ZA LEAF',
+  'The LEAF charts': 'Imbonerahamwe za LEAF',
+  'Hear What’s Next.': 'Umva Ibyaza.',
+  'This week’s selection': 'Ibyatoranijwe iki cyumweru',
+  'TOP TEN': 'ICUMI RIBANZA',
+  'POSITION': 'URUTONDE',
+  'TRACK / ARTIST': 'INDIRIMBO / UMUHANZI',
+  'ALBUM / ARTIST': 'ALUBUMU / UMUHANZI',
+  'MOVE': 'UBUSHIZE',
+  'RWANDA · LOCAL CHART': 'RWANDA · IMBONERAHAMWE YO MU RWANDA',
+  'Celebrating local releases.': 'Turi Kwizihiza Ibyasohotse mu Rwanda.',
+  'Chart rankings are editorial entries and layout samples. No music-platform data is linked or synchronized.': 'Ibyiciro by\'imbonerahamwe ni ibyanditswe na bagize ubwanditsi kandi ni ibigeragezo. Nta makuru ava ku mbuga z\'umuziki ahujwe cyangwa ahuzwa.',
+  'STORIES TO MOVE YOU': 'INKURU ZIKWIZURA',
+  'Stories to move you': 'Inkuru zikwigarurira',
+  'UPCOMING ARTISTS': 'ABAHIMBI BACYA',
+  'Upcoming Artists': 'Abahanzi batarasohoka',
+  'All the latest': 'Ibiheruka byose',
+  'Read the story': 'Soma inkuru',
+  'Previous story': 'Inkuru ibanziriza',
+  'Next story': 'Inkuru ikurikira',
+  'Show story': 'Erekana inkuru',
+  'News & help': 'Amakuru n\'ubufasha',
+  'Fresh from the LEAF desk': 'Ubuheruka ku biro bya LEAF',
+  'LEAF HOT PICKS': 'IBIHANGI BYAHISWEMO NA LEAF',
+  'Songs': 'Indirimbo',
+  'Albums': 'Alubumu',
+  'Local entertainment': 'Imyidagaduro yo mu Rwanda',
+  'International': 'Mpuzamahanga',
+  'Sports': 'Siporo',
+  'Fashion': 'Imideli',
+  'Culture': 'Umuco',
+  'Music': 'Umuziki',
+  'Other': 'Ibindi',
+  'Local': 'Ibyo mu Rwanda',
+  'Top 10 Local Songs': 'Indirimbo 10 zo mu Rwanda',
+  'Top East African Songs': 'Indirimbo zo muri Afurika y\'Iburasirazuba',
+  'Top 10 Local Albums': 'Alubumu 10 zo mu Rwanda',
+  'International Charts': 'Imbonerahamwe mpuzamahanga',
+  'Top International Albums': 'Alubumu mpuzamahanga',
+  '🔥 LEAF Hot Picks': '🔥 Ibyahiswemo na LEAF',
+  'LEAF Hot Picks': 'Ibyahiswemo na LEAF',
+  'Hot Picks': 'Ibyahiswemo',
+  'Hot picks': 'Ibyahiswemo',
+  'Top 10': 'Inyigisho 10',
+  '20 songs. New voices. On repeat.': 'Indirimbo 20. Amajwi mashya. Harya usubiramo.',
+  'Meet the next wave.': 'Menya abahanzi bazaza.',
+  'Charts overview': 'Incamake y\'imbonerahamwe',
+  'News overview': 'Incamake y\'amakuru',
+  'Contact us': 'Twandikire',
+  'Explore': 'Shakisha',
+  'A note from you': 'Ubutumwa bwawe',
+  'Quick-note preview; delivery service not connected.': 'Iyi ni akageragezo; serivisi yo kohereza ntitangwa.',
+  'Your note': 'Ubutumwa bwawe',
+  'Write us a little note...': 'Andikira ubutumwa bugufi...',
+  'Send': 'Ohereza',
+  'Send your note': 'Ohereza ubutumwa bwawe',
+  'FAQ & contact': 'Ibibazo n\'itwandikire',
+  'Frequently asked questions': 'Ibibazo bikunze kubazwa',
+  'Good stories travel.': 'Inkuru nziza zigenda kure.',
+  'Viewer opinion': 'Igitekerezo cy\'umuremyi',
+  'Your opinion': 'Igitekerezo cyawe',
+  'Email address': 'Aderesi ya imeli',
+  'Your name': 'Izina ryawe',
+  'Send opinion': 'Ohereza igitekerezo',
+  'Submit a story tip': 'Ohereza inkuru',
+  'Reader submissions': 'Inkuru zitanzwe n\'abasomyi',
+  'Submit a story tip.': 'Ohereza inkuru.',
+  'Supporting media is reader-provided evidence and does not verify claims by itself.': 'Amashusho n\'amajwi atangwa n\'abasomyi ntabwo yemeza ibyavuzwe.',
+  'Story details': 'Ibisobanuro by\'inkuru',
+  'Suggested title': 'Umutwe uvugwa',
+  'Supporting images': 'Amashusho y\'inkuru',
+  'Video link': 'Ihuza rya videwo',
+  'Submit story tip': 'Ohereza inkuru',
+  'No video is attached to this sample episode.': 'Nta videwo ihujwe n\'iki gice cy\'igerageza.',
+  'Advertisement': 'Icyamamare',
+  'Main sponsor': 'Muterankunga mukuru',
+  'Main sponsor placement': 'Ahashyirwa muterankunga mukuru',
+  'Featured sponsor · visit website or social page': 'Muterankunga uteye imbere · sura urubuga cyangwa konti y\'imbuga nkoranyambaga',
+  'Visit sponsor': 'Sura muterankunga',
+  'Advertise with us': 'Twamamaza hamwe natwe',
+  'Advertise with us ↗': 'Twamamaza hamwe natwe ↗',
+  'Visit advertiser': 'Sura uwatangaje',
+  'Visit advertiser ↗': 'Sura uwatangaje ↗',
+  'Upload a different image or animated GIF for each ad space in Website settings. Contact LEAF ENT to advertise.': 'Shyiramo ishusho cyangwa GIF itandukanye kuri buri kibanza cy\'itangazo mu igenamiterere ry\'urubuga. Hamagara LEAF ENT ngo wamamaza.',
+  'SAMPLE STORY': 'INKURU Y\'IKIGERAGEZO',
+  'Back': 'Subira inyuma',
+  'Published': 'Yashyizwe ahagaragara',
+  'Draft': 'Icyitegererezo',
+  'Read full story': 'Soma inkuru yose',
+  'Share opinion': 'Tanga igitekerezo',
+  'Feedback': 'Igitekerezo',
+  'Loading': 'Buri gutangira',
+  'Retry': 'Gerageza nanone',
+  'Under construction.': 'Biracyubakwa.',
+  'Stay Patient.': 'Wihangane.',
+  'Enjoy LEAF Entertainment': 'Wishimire LEAF Entertainment',
+}
+
+function translateLocalText(text: string) {
+  const trimmed = text.trim()
+  if (!trimmed) return text
+  const translation = kinyarwandaTranslations[trimmed]
+  if (translation) return text.replace(trimmed, translation)
+  return text
 }
 
 function restoreTranslatedTextNodes(translatedNodes: Map<Text, { original: string; translated: string }>) {
@@ -438,6 +636,14 @@ function restoreTranslatedTextNodes(translatedNodes: Map<Text, { original: strin
     if (node.isConnected) node.nodeValue = original
   })
   translatedNodes.clear()
+}
+
+function restoreTranslatedAttributes(translatedAttributes: Map<Element, Map<string, { original: string; translated: string }>>) {
+  translatedAttributes.forEach((attributes, element) => {
+    if (!element.isConnected) return
+    attributes.forEach(({ original }, attribute) => element.setAttribute(attribute, original))
+  })
+  translatedAttributes.clear()
 }
 
 function readStoredOpinions(): ViewerOpinion[] {
@@ -474,7 +680,35 @@ async function hashPassword(password: string, salt: string) {
 function categorySlug(category: StoryCategory) {
   if (category === 'Local entertainment') return 'local'
   if (category === 'International') return 'international'
-  return 'sports'
+  if (category === 'Sports') return 'sports'
+  return category.toLowerCase()
+}
+
+function getStoryCategories(story: Story): StoryCategory[] {
+  if (story.categories?.length) return story.categories
+  return [story.category]
+}
+
+function getLocalizedSettings(settings: SiteSettings, language: SiteLanguage): SiteSettings {
+  if (language !== 'rw') return settings
+  return {
+    ...settings,
+    brandName: settings.rwBrandName?.trim() || settings.brandName,
+    motto: settings.rwMotto?.trim() || settings.motto,
+    announcement: settings.rwAnnouncement?.trim() || settings.announcement,
+    headerKicker: settings.rwHeaderKicker?.trim() || settings.headerKicker,
+    mastheadDescriptor: settings.rwMastheadDescriptor?.trim() || settings.mastheadDescriptor,
+    homeStoriesEyebrow: settings.rwHomeStoriesEyebrow?.trim() || settings.homeStoriesEyebrow,
+    homeUpdatesEyebrow: settings.rwHomeUpdatesEyebrow?.trim() || settings.homeUpdatesEyebrow,
+    homeUpdatesTitle: settings.rwHomeUpdatesTitle?.trim() || settings.homeUpdatesTitle,
+    chartIntro: settings.rwChartIntro?.trim() || settings.chartIntro,
+    podcastIntro: settings.rwPodcastIntro?.trim() || settings.podcastIntro,
+    contactIntro: settings.rwContactIntro?.trim() || settings.contactIntro,
+    sponsorLabel: settings.rwSponsorLabel?.trim() || settings.sponsorLabel,
+    headerAdLabel: settings.rwHeaderAdLabel?.trim() || settings.headerAdLabel,
+    seoTitle: settings.rwSeoTitle?.trim() || settings.seoTitle,
+    seoDescription: settings.rwSeoDescription?.trim() || settings.seoDescription,
+  }
 }
 
 function storyPageHref(storyId: string) {
@@ -522,9 +756,9 @@ function readFileAsDataUrl(file: File) {
     const reader = new FileReader()
     reader.addEventListener('load', () => {
       if (typeof reader.result === 'string') resolve(reader.result)
-      else reject(new Error('The GIF file could not be read.'))
+      else reject(new Error('The image file could not be read.'))
     }, { once: true })
-    reader.addEventListener('error', () => reject(reader.error ?? new Error('The GIF file could not be read.')), { once: true })
+    reader.addEventListener('error', () => reject(reader.error ?? new Error('The image file could not be read.')), { once: true })
     reader.readAsDataURL(file)
   })
 }
@@ -664,10 +898,8 @@ function normalizeStoredStories(stories: Story[]) {
 }
 
 function readInitialStories() {
-  const migrationKey = 'leaf-news-demo-stories-v1'
   const storedStories = readStoredValue<Story[] | null>('leaf-stories', null)
   if (!Array.isArray(storedStories)) {
-    window.localStorage.setItem(migrationKey, JSON.stringify(true))
     return normalizeStoredStories([...defaultStories, ...demoStories])
   }
   const cleanedStories = storedStories.map((story) => {
@@ -676,13 +908,10 @@ function readInitialStories() {
       ? { ...story, body: sampleStory.body }
       : story
   })
-  if (readStoredValue<boolean>(migrationKey, false)) return normalizeStoredStories(cleanedStories)
-
   const mergedStories = [
     ...cleanedStories,
     ...demoStories.filter((sample) => !cleanedStories.some((story) => story.id === sample.id)),
   ]
-  window.localStorage.setItem(migrationKey, JSON.stringify(true))
   return normalizeStoredStories(mergedStories)
 }
 
@@ -779,6 +1008,18 @@ const chartData: Record<string, ChartRow[]> = {
     { artist: 'The Sunday Club', title: 'Green Light', movement: '-3' },
     { artist: 'Esi Grey', title: 'Open Water', movement: '+5' },
   ],
+  'east-african-songs': [
+    { artist: 'Kato Rhythm', title: 'Tulia', previousPosition: 5 },
+    { artist: 'Nia K.', title: 'Mwangaza', previousPosition: 1 },
+    { artist: 'The Coastline', title: 'Pwani Nights', previousPosition: 2 },
+    { artist: 'Juma Vale', title: 'Safari', previousPosition: 7 },
+    { artist: 'Amani June', title: 'Sawa Sawa', previousPosition: 4 },
+    { artist: 'Mwezi & Friends', title: 'Twende', previousPosition: 6 },
+    { artist: 'Kigali Echo', title: 'Uko Wapi', previousPosition: 3 },
+    { artist: 'Rift Valley', title: 'Golden Hour', previousPosition: 8 },
+    { artist: 'Zuri Lane', title: 'Pole Pole', previousPosition: 10 },
+    { artist: 'Lakehouse', title: 'Home Again', movement: 'NEW' },
+  ],
   'local-albums': [
     { artist: 'Sample Artist 01', title: 'Homecoming', movement: '1' },
     { artist: 'Sample Artist 02', title: 'After Hours in Kigali', movement: '2' },
@@ -839,7 +1080,7 @@ const defaultHotPicks: HotPick[] = hotPickTemplates.map((pick, index) => ({
 
 const pageHeadings: Record<string, { title: string; intro: string }> = {
   local: {
-    title: 'Local Entertainment',
+    title: 'Local',
     intro: 'Stories, new voices and the moments moving culture close to home.',
   },
   international: {
@@ -849,6 +1090,14 @@ const pageHeadings: Record<string, { title: string; intro: string }> = {
   sports: {
     title: 'Beyond the whistle',
     intro: 'The characters, culture and sound that make sport bigger than the score.',
+  },
+  fashion: {
+    title: 'Fashion',
+    intro: 'The designers, looks and creative voices shaping what we wear.',
+  },
+  culture: {
+    title: 'Culture',
+    intro: 'The ideas, people and creative moments moving culture forward.',
   },
 }
 
@@ -865,12 +1114,12 @@ function readRoute(): Route {
 
 function App() {
   const [route, setRoute] = useState<Route>(readRoute)
-  const [siteLanguage, setSiteLanguage] = useState<SiteLanguage>('en')
+  const [siteLanguage, setSiteLanguage] = useState<SiteLanguage>(() => readStoredValue<SiteLanguage>('leaf-language', 'en') === 'rw' ? 'rw' : 'en')
   const [translationStatus, setTranslationStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle')
   const [translationError, setTranslationError] = useState('')
   const [translationRetry, setTranslationRetry] = useState(0)
   const translatedTextNodes = useRef(new Map<Text, { original: string; translated: string }>())
-  const translationCache = useRef(new Map<string, string>())
+  const translatedAttributes = useRef(new Map<Element, Map<string, { original: string; translated: string }>>())
   const [stories, setStories] = useState<Story[]>(readInitialStories)
   const [chartEntries, setChartEntries] = useState<ChartEntry[]>(readInitialChartEntries)
   const [podcastEpisodes, setPodcastEpisodes] = useState<PodcastEpisode[]>(readInitialPodcastEpisodes)
@@ -884,8 +1133,10 @@ function App() {
   const [storySubmissions, setStorySubmissions] = useState<StorySubmission[]>(() => readStoredValue('leaf-story-submissions', storySubmissionPlaceholders))
   const [reviewedFeedbackIds, setReviewedFeedbackIds] = useState<string[]>(() => readStoredValue('leaf-reviewed-feedback', []))
   const [siteMetrics, setSiteMetrics] = useState(() => {
-    const storedMetrics = readStoredValue('leaf-site-metrics', { pageViews: 0, adClicks: 0 })
-    return { ...storedMetrics, pageViews: storedMetrics.pageViews + 1 }
+    const storedMetrics = readStoredValue<{ pageViews: number; adClicks: number; dailyViews?: Record<string, number> }>('leaf-site-metrics', { pageViews: 0, adClicks: 0, dailyViews: {} })
+    const today = new Date().toISOString().slice(0, 10)
+    const dailyViews = { ...(storedMetrics.dailyViews || {}) as Record<string, number>, [today]: ((storedMetrics.dailyViews || {})[today] || 0) + 1 }
+    return { ...storedMetrics, pageViews: storedMetrics.pageViews + 1, dailyViews }
   })
   const [newsSearchQuery, setNewsSearchQuery] = useState('')
   const [newsSearchDate, setNewsSearchDate] = useState('')
@@ -899,10 +1150,14 @@ function App() {
   useEffect(() => {
     const syncRoute = () => {
       restoreTranslatedTextNodes(translatedTextNodes.current)
+      restoreTranslatedAttributes(translatedAttributes.current)
       setRoute(readRoute())
       setTranslationError('')
       setTranslationStatus('idle')
-      setSiteMetrics((current) => ({ ...current, pageViews: current.pageViews + 1 }))
+      setSiteMetrics((current) => {
+        const today = new Date().toISOString().slice(0, 10)
+        return { ...current, pageViews: current.pageViews + 1, dailyViews: { ...(current.dailyViews || {}), [today]: ((current.dailyViews || {})[today] || 0) + 1 } }
+      })
       setMenuOpen(false)
       window.scrollTo({ top: 0, behavior: 'smooth' })
     }
@@ -921,12 +1176,11 @@ function App() {
 
     if (!shouldTranslate) {
       restoreTranslatedTextNodes(translatedTextNodes.current)
+      restoreTranslatedAttributes(translatedAttributes.current)
       return
     }
 
-    let cancelled = false
-    const controller = new AbortController()
-    async function translatePublicPage() {
+    function translatePublicPage() {
       const root = document.getElementById('root')
       if (!root) {
         setTranslationStatus('error')
@@ -935,81 +1189,44 @@ function App() {
       }
 
       const nodes = getTranslatableTextNodes(root)
+      const attributes = getTranslatableAttributes(root)
       const originals = nodes.map((node) => {
         const current = node.nodeValue ?? ''
         const previous = translatedTextNodes.current.get(node)
         return previous && current.trim() === previous.translated ? previous.original : current
       })
-      const texts = originals.map((text) => text.trim())
-      const missing = [...new Set(texts.filter((text) => text && !translationCache.current.has(text)))]
-      const batches: string[][] = []
-      let batch: string[] = []
-      let batchLength = 0
+      const attributeOriginals = attributes.map(({ element, attribute, value }) => {
+        const previous = translatedAttributes.current.get(element)?.get(attribute)
+        const current = element.getAttribute(attribute) ?? value
+        return previous && current.trim() === previous.translated ? previous.original : current
+      })
 
-      for (const text of missing) {
-        if (text.length > 25000) {
-          setTranslationStatus('error')
-          setTranslationError('A page item is too long to send for translation.')
-          return
-        }
-        if (batch.length >= 128 || batchLength + text.length > 25000) {
-          batches.push(batch)
-          batch = []
-          batchLength = 0
-        }
-        batch.push(text)
-        batchLength += text.length
-      }
-      if (batch.length) batches.push(batch)
-
-      try {
-        for (const textsToTranslate of batches) {
-          if (cancelled) return
-          const response = await fetch('/api/translate', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ texts: textsToTranslate }),
-            signal: controller.signal,
-          })
-          let result: { error?: string; translations?: unknown }
-          try {
-            result = await response.json() as { error?: string; translations?: unknown }
-          } catch {
-            throw new Error('The translation service is not available on this deployment.')
-          }
-          if (!response.ok) throw new Error(result.error || 'Kinyarwanda translation is unavailable.')
-          const translations = result.translations
-          if (!isStringArray(translations) || translations.length !== textsToTranslate.length) {
-            throw new Error('The translation service returned an invalid response.')
-          }
-          textsToTranslate.forEach((text, index) => translationCache.current.set(text, translations[index]))
-        }
-
-        if (cancelled) return
-        nodes.forEach((node, index) => {
-          const original = originals[index]
-          const text = texts[index]
-          const translated = translationCache.current.get(text)
-          if (!translated || !text) return
-          translatedTextNodes.current.set(node, { original, translated })
-          const leading = original.match(/^\s*/)?.[0] ?? ''
-          const trailing = original.match(/\s*$/)?.[0] ?? ''
-          node.nodeValue = `${leading}${translated}${trailing}`
-        })
-        setTranslationStatus('ready')
-      } catch (error) {
-        if (cancelled || (error instanceof DOMException && error.name === 'AbortError')) return
-        setTranslationStatus('error')
-        setTranslationError(error instanceof Error ? error.message : 'Kinyarwanda translation is unavailable.')
-      }
+      nodes.forEach((node, index) => {
+        const original = originals[index]
+        const translated = translateLocalText(original)
+        if (translated === original) return
+        translatedTextNodes.current.set(node, { original, translated })
+        const leading = original.match(/^\s*/)?.[0] ?? ''
+        const trailing = original.match(/\s*$/)?.[0] ?? ''
+        node.nodeValue = `${leading}${translated}${trailing}`
+      })
+      attributes.forEach(({ element, attribute }, index) => {
+        const original = attributeOriginals[index]
+        const translated = translateLocalText(original)
+        if (translated === original) return
+        const elementTranslations = translatedAttributes.current.get(element) ?? new Map<string, { original: string; translated: string }>()
+        elementTranslations.set(attribute, { original, translated })
+        translatedAttributes.current.set(element, elementTranslations)
+        const leading = original.match(/^\s*/)?.[0] ?? ''
+        const trailing = original.match(/\s*$/)?.[0] ?? ''
+        element.setAttribute(attribute, `${leading}${translated}${trailing}`)
+      })
+      setTranslationStatus('ready')
     }
 
     void translatePublicPage()
-    return () => {
-      cancelled = true
-      controller.abort()
-    }
-  }, [route, siteLanguage, translationRetry, slideIndex, activeEpisode])
+    return () => undefined
+  }, [route, siteLanguage, translationRetry, slideIndex, activeEpisode, siteSettings, newsSearchQuery, newsSearchDate, newsSearchCategory])
 
   useEffect(() => {
     window.localStorage.setItem('leaf-stories', JSON.stringify(stories))
@@ -1033,15 +1250,16 @@ function App() {
 
   useEffect(() => {
     window.localStorage.setItem('leaf-site-settings', JSON.stringify(siteSettings))
-    document.title = siteSettings.seoTitle || `${siteSettings.brandName} | ${siteSettings.motto}`
+    const localizedSettings = getLocalizedSettings(siteSettings, siteLanguage)
+    document.title = localizedSettings.seoTitle || `${localizedSettings.brandName} | ${localizedSettings.motto}`
     let description = document.querySelector<HTMLMetaElement>('meta[name="description"]')
     if (!description) {
       description = document.createElement('meta')
       description.name = 'description'
       document.head.append(description)
     }
-    description.content = siteSettings.seoDescription
-  }, [siteSettings])
+    description.content = localizedSettings.seoDescription
+  }, [siteSettings, siteLanguage])
 
   useEffect(() => {
     window.localStorage.setItem('leaf-dashboard-users', JSON.stringify(users))
@@ -1104,7 +1322,7 @@ function App() {
     return true
   }
 
-  async function createEmployee(name: string, username: string, email: string, role: 'Chief Editor' | 'Journalist', password: string) {
+  async function createEmployee(name: string, username: string, email: string, role: 'Chief Editor' | 'Journalist' | 'Web Manager', password: string) {
     const normalizedUsername = username.trim().toLowerCase()
     const normalizedEmail = email.trim().toLowerCase()
     if (users.some((user) => user.username === normalizedUsername || user.email?.toLowerCase() === normalizedEmail)) return null
@@ -1267,9 +1485,18 @@ function App() {
 
   function handlePublishChartEntry(entryId: string) {
     if (!getCurrentUser() || getCurrentUser()?.role === 'Journalist') return
-    setChartEntries((currentEntries) => currentEntries.map((entry) => entry.id === entryId && ['draft', 'submitted'].includes(entry.status)
-      ? { ...entry, status: 'published' }
-      : entry))
+    setChartEntries((currentEntries) => {
+      const target = currentEntries.find((entry) => entry.id === entryId)
+      if (!target || target.position === undefined) return currentEntries
+      const targetPosition = target.position
+      return currentEntries.map((entry) => {
+        if (entry.id === entryId) return { ...entry, status: 'published' as ChartEntryStatus, previousPosition: entry.position }
+        if (entry.status === 'published' && entry.chartSlug === target.chartSlug && entry.position !== undefined && entry.position >= targetPosition) {
+          return { ...entry, previousPosition: entry.position, position: entry.position + 1 }
+        }
+        return entry
+      }).map((entry) => entry.position && entry.position > 10 ? { ...entry, status: 'draft' as ChartEntryStatus, position: undefined } : entry)
+    })
   }
 
   function handleDeleteChartEntry(entryId: string) {
@@ -1313,7 +1540,18 @@ function App() {
   }
 
   function handlePublishHotPick(hotPickId: string) {
-    setHotPicks((current) => current.map((item) => item.id === hotPickId ? { ...item, status: 'published' } : item))
+    setHotPicks((current) => {
+      const target = current.find((item) => item.id === hotPickId)
+      if (!target || target.position === undefined) return current
+      const targetPosition = target.position
+      return current.map((item) => {
+        if (item.id === hotPickId) return { ...item, status: 'published' as StoryStatus }
+        if (item.status === 'published' && item.position !== undefined && item.position >= targetPosition) {
+          return { ...item, position: item.position + 1 }
+        }
+        return item
+      }).map((item) => item.position && item.position > 20 ? { ...item, status: 'draft' as StoryStatus, position: undefined } : item)
+    })
   }
 
   function handleStoryFeedback(story: Story, name: string, email: string, message: string) {
@@ -1391,6 +1629,9 @@ function App() {
       email: String(formData.get('email') ?? '').trim(),
       title: String(formData.get('title') ?? '').trim(),
       category: String(formData.get('category') ?? 'Local entertainment') as StoryCategory,
+      categories: formElement.querySelectorAll<HTMLInputElement>('input[name="storyCategories"]:checked') ?
+        Array.from(formElement.querySelectorAll<HTMLInputElement>('input[name="storyCategories"]:checked')).map((input) => input.value as StoryCategory) :
+        [String(formData.get('category') ?? 'Local entertainment') as StoryCategory],
       details: String(formData.get('details') ?? '').trim(),
       imageDataUrls,
       videoLink: String(formData.get('videoLink') ?? '').trim(),
@@ -1402,21 +1643,26 @@ function App() {
   }
 
   const currentUser = getCurrentUser()
+  const publicSettings = getLocalizedSettings(siteSettings, siteLanguage)
   const publishedStories = stories
-    .filter((story) => story.status === 'published')
+    .filter((story) => story.status === 'published' && (story.language ?? 'en') === siteLanguage)
     .sort((left, right) => Date.parse(right.publishedAt || right.createdAt || '') - Date.parse(left.publishedAt || left.createdAt || ''))
-  const homeStories = newsPages.flatMap((category) => publishedStories.filter((story) => categorySlug(story.category) === category.slug).slice(0, 10))
-  const currentStory = homeStories.length > 0 ? homeStories[slideIndex % homeStories.length] : defaultStories[0]
+  const homeStories = newsPages.flatMap((category) => publishedStories.filter((story) => getStoryCategories(story).some((storyCategory) => categorySlug(storyCategory) === category.slug)).slice(0, 10))
+  const currentStory = homeStories.length > 0
+    ? homeStories[slideIndex % homeStories.length]
+    : siteLanguage === 'en'
+      ? defaultStories[0]
+      : undefined
   const currentChart = chartPages.find((item) => item.slug === route.section) ?? chartPages[0]
   const chartRows = [
     ...chartEntries
       .filter((entry) => entry.status === 'published' && entry.chartSlug === currentChart.slug)
-      .sort((left, right) => Date.parse(right.releaseDate) - Date.parse(left.releaseDate))
-      .map((entry) => ({ id: entry.id, artist: entry.artist, title: entry.title, cover: entry.cover, releaseDate: entry.releaseDate })),
+      .sort((left, right) => (left.position ?? 999) - (right.position ?? 999))
+      .map((entry) => ({ id: entry.id, artist: entry.artist, title: entry.title, cover: entry.cover, releaseDate: entry.releaseDate, position: entry.position, previousPosition: entry.previousPosition })),
     ...chartData[currentChart.slug],
   ].slice(0, 10)
   const currentNews = pageHeadings[route.section] ? route.section : 'local'
-  const brandNameParts = siteSettings.brandName.trim().split(/\s+/)
+  const brandNameParts = publicSettings.brandName.trim().split(/\s+/)
   const brandShortName = brandNameParts[0] || 'LEAF'
   const brandSubName = brandNameParts.slice(1).join(' ') || 'ENTERTAINMENT'
 
@@ -1424,22 +1670,22 @@ function App() {
     <>
       <header className="site-header">
         <div className="masthead page-width">
-          <a className="wordmark" href="#/home" aria-label={`${siteSettings.brandName} home`}>
-            {siteSettings.logoUrl ? <img className="wordmark-logo" src={siteSettings.logoUrl} alt={siteSettings.brandName} /> : <><span className="wordmark-main">{brandShortName}</span><span className="wordmark-sub">{brandSubName}</span></>}
+          <a className="wordmark" href="#/home" aria-label={`${publicSettings.brandName} home`}>
+            {publicSettings.logoMedia || publicSettings.logoUrl ? <img className="wordmark-logo" src={publicSettings.logoMedia || publicSettings.logoUrl} alt={publicSettings.brandName} /> : <><span className="wordmark-main">{brandShortName}</span><span className="wordmark-sub">{brandSubName}</span></>}
           </a>
           <div className="masthead-center">
-            <span className="masthead-kicker">{siteSettings.headerKicker}</span>
-            <span className="masthead-motto">{siteSettings.motto}</span>
+            <span className="masthead-kicker">{publicSettings.headerKicker}</span>
+            <span className="masthead-motto" data-translation-skip>{publicSettings.motto}</span>
           </div>
           <a className="masthead-issue" href="#/charts/local-songs">
-            <span>{siteSettings.brandName.toUpperCase()} EDIT</span>
-            <strong>{siteSettings.mastheadDescriptor}</strong>
+            <span>{publicSettings.brandName.toUpperCase()} EDIT</span>
+            <strong>{publicSettings.mastheadDescriptor}</strong>
           </a>
         </div>
-        <div className={`header-ad${siteSettings.headerAdMedia ? ' has-media' : ''}`} aria-label="Advertisement placeholder">
-          {siteSettings.headerAdMedia ? <img alt={siteSettings.headerAdLabel} src={siteSettings.headerAdMedia} /> : <span>{siteSettings.headerAdLabel}</span>}
+        <a className={`header-ad${siteSettings.headerAdMedia ? ' has-media' : ''}`} aria-label="Advertisement" href={getSafeExternalUrl(siteSettings.headerAdUrl) ?? '#/contact'} onClick={() => setSiteMetrics((current) => ({ ...current, adClicks: current.adClicks + 1 }))} rel={getSafeExternalUrl(siteSettings.headerAdUrl) ? 'noreferrer' : undefined} target={getSafeExternalUrl(siteSettings.headerAdUrl) ? '_blank' : undefined}>
+          <AdCreative media={publicSettings.headerAdMedia} label={publicSettings.headerAdLabel} />
           <small>ADVERTISEMENT</small>
-        </div>
+        </a>
         <nav className="main-nav" aria-label="Main navigation">
           <div className="page-width nav-inner">
             <button
@@ -1460,20 +1706,20 @@ function App() {
             </div>
             <div className="nav-actions">
               {route.page !== 'dashboard' && route.page !== 'login' && (
-                <button
+                <select
                   className="language-toggle"
-                  type="button"
                   data-translation-skip
-                  aria-label="Open the Kinyarwanda status page"
-                  onClick={() => {
+                  aria-label="Choose website language"
+                  value={siteLanguage}
+                  onChange={(event) => {
                     setTranslationError('')
                     setTranslationStatus('idle')
-                    setSiteLanguage('en')
-                    window.location.hash = '#/kinyarwanda'
+                    setSiteLanguage(event.target.value as SiteLanguage)
                   }}
                 >
-                  Kinyarwanda
-                </button>
+                  <option value="en">English</option>
+                  <option value="rw">Kinyarwanda</option>
+                </select>
               )}
               {translationStatus === 'error' && route.page !== 'dashboard' && route.page !== 'login' && (
                 <button className="translation-retry" type="button" data-translation-skip onClick={() => {
@@ -1496,7 +1742,7 @@ function App() {
         <div className="ticker" aria-label="Latest updates">
           <div className="page-width ticker-inner">
             <span className="ticker-label">THE LATEST</span>
-            <span className="ticker-copy">{siteSettings.announcement}</span>
+            <span className="ticker-copy">{publicSettings.announcement}</span>
             <span className="ticker-date">Independent voices, always.</span>
           </div>
         </div>
@@ -1511,30 +1757,30 @@ function App() {
             hotPicks={hotPicks.filter((pick) => pick.status === 'published').sort((left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt))}
             podcastEpisodes={podcastEpisodes.filter((episode) => episode.status === 'published').sort((left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt))}
             chartEntries={chartEntries}
-            settings={siteSettings}
+            settings={publicSettings}
             onAdClick={() => setSiteMetrics((current) => ({ ...current, adClicks: current.adClicks + 1 }))}
-            storiesEyebrow={siteSettings.homeStoriesEyebrow}
-            updatesEyebrow={siteSettings.homeUpdatesEyebrow}
-            updatesTitle={siteSettings.homeUpdatesTitle}
+            storiesEyebrow={publicSettings.homeStoriesEyebrow}
+            updatesEyebrow={publicSettings.homeUpdatesEyebrow}
+            updatesTitle={publicSettings.homeUpdatesTitle}
             slideIndex={slideIndex}
             onSlideChange={setSlideIndex}
           />
         )}
         {route.page === 'charts' && (
           route.section === 'hot-picks'
-            ? <HotPicksPage picks={hotPicks.filter((pick) => pick.status === 'published').sort((left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt))} settings={siteSettings} onAdClick={() => setSiteMetrics((current) => ({ ...current, adClicks: current.adClicks + 1 }))} />
-            : <ChartsPage currentChart={currentChart} rows={chartRows} intro={siteSettings.chartIntro} />
+            ? <HotPicksPage picks={hotPicks.filter((pick) => pick.status === 'published').sort((left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt))} settings={publicSettings} onAdClick={() => setSiteMetrics((current) => ({ ...current, adClicks: current.adClicks + 1 }))} />
+            : <ChartsPage currentChart={currentChart} rows={chartRows} intro={publicSettings.chartIntro} />
         )}
-        {route.page === 'news' && <NewsPage section={currentNews} stories={publishedStories} settings={siteSettings} onAdClick={() => setSiteMetrics((current) => ({ ...current, adClicks: current.adClicks + 1 }))} query={newsSearchQuery} onQueryChange={setNewsSearchQuery} publishDate={newsSearchDate} onPublishDateChange={setNewsSearchDate} category={newsSearchCategory} onCategoryChange={setNewsSearchCategory} />}
+        {route.page === 'news' && <NewsPage section={currentNews} stories={publishedStories} settings={publicSettings} onAdClick={() => setSiteMetrics((current) => ({ ...current, adClicks: current.adClicks + 1 }))} query={newsSearchQuery} />}
         {route.page === 'story' && <StoryDetailPage story={publishedStories.find((story) => story.id === route.section)} users={users} feedback={storyFeedback} onStoryFeedback={handleStoryFeedback} onStoryView={handleStoryView} />}
         {route.page === 'podcast' && (
-          <PodcastPage episodes={podcastEpisodes.filter((episode) => episode.status === 'published').sort((left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt))} activeEpisode={activeEpisode} onEpisodeChange={setActiveEpisode} users={users} intro={siteSettings.podcastIntro} settings={siteSettings} onAdClick={() => setSiteMetrics((current) => ({ ...current, adClicks: current.adClicks + 1 }))} feedback={podcastFeedback} onFeedback={handlePodcastFeedback} />
+          <PodcastPage episodes={podcastEpisodes.filter((episode) => episode.status === 'published' && getPodcastVideoSource(episode) === 'youtube').sort((left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt))} activeEpisode={activeEpisode} onEpisodeChange={setActiveEpisode} users={users} intro={publicSettings.podcastIntro} settings={publicSettings} onAdClick={() => setSiteMetrics((current) => ({ ...current, adClicks: current.adClicks + 1 }))} feedback={podcastFeedback} onFeedback={handlePodcastFeedback} />
         )}
         {route.page === 'kinyarwanda' && <KinyarwandaStatusPage />}
         {route.page === 'contact' && (
-          <ContactPage onOpinionSubmit={handleOpinionSubmit} contactEmail={siteSettings.contactEmail} intro={siteSettings.contactIntro} />
+          <ContactPage onOpinionSubmit={handleOpinionSubmit} contactEmail={publicSettings.contactEmail} intro={publicSettings.contactIntro} />
         )}
-        {route.page === 'story-tip' && <StoryTipPage onStorySubmit={handleStorySubmission} intro={siteSettings.contactIntro} />}
+        {route.page === 'story-tip' && <StoryTipPage onStorySubmit={handleStorySubmission} intro={publicSettings.contactIntro} />}
         {route.page === 'login' && <LoginPage users={users} onLogin={signIn} onCreateAdmin={createAdminAccount} />}
         {route.page === 'dashboard' && !currentUser && <LoginPage users={users} onLogin={signIn} onCreateAdmin={createAdminAccount} />}
         {route.page === 'dashboard' && currentUser && (
@@ -1580,11 +1826,11 @@ function App() {
             storyViews={storyViews}
           />
         )}
-        {route.page === 'home' && <section className="home-footer-sponsor" aria-label="Main sponsor placement before the footer"><SponsorBanner settings={siteSettings} onAdClick={() => setSiteMetrics((current) => ({ ...current, adClicks: current.adClicks + 1 }))} label="Sponsored placement · Home footer" /></section>}
-        {route.page !== 'dashboard' && route.page !== 'login' && route.page !== 'home' && route.page !== 'news' && !(route.page === 'charts' && route.section === 'hot-picks') && <AdPlacements settings={siteSettings} onAdClick={() => setSiteMetrics((current) => ({ ...current, adClicks: current.adClicks + 1 }))} />}
+        {route.page === 'home' && <section className="home-footer-sponsor" aria-label="Main sponsor placement before the footer"><SponsorBanner settings={publicSettings} onAdClick={() => setSiteMetrics((current) => ({ ...current, adClicks: current.adClicks + 1 }))} label="Sponsored placement · Home footer" /></section>}
+        {route.page !== 'dashboard' && route.page !== 'login' && route.page !== 'home' && route.page !== 'news' && !(route.page === 'charts' && route.section === 'hot-picks') && <AdPlacements settings={publicSettings} onAdClick={() => setSiteMetrics((current) => ({ ...current, adClicks: current.adClicks + 1 }))} />}
       </main>
 
-      <Footer noteSent={noteSent} onNoteSubmit={handleNoteSubmit} settings={siteSettings} />
+      <Footer noteSent={noteSent} onNoteSubmit={handleNoteSubmit} settings={publicSettings} />
     </>
   )
 }
@@ -1614,7 +1860,7 @@ function HomePage({
   slideIndex,
   onSlideChange,
 }: {
-  story: Story
+  story: Story | undefined
   stories: Story[]
   users: DashboardUser[]
   hotPicks: HotPick[]
@@ -1645,7 +1891,7 @@ function HomePage({
         <span className="eyebrow"><span className="eyebrow-dot" />{storiesEyebrow}</span>
         <span className="section-date">Fresh from the LEAF desk</span>
       </div>
-      <section className="feature-story" aria-label="Featured story">
+      {story ? <section className="feature-story" aria-label="Featured story">
         <a className="feature-image" href={stories.some((item) => item.id === story.id) ? storyPageHref(story.id) : story.href}>
           <img src={story.image} alt={story.imageAlt} />
           <span className="image-stamp">LEAF<br />PICK</span>
@@ -1676,7 +1922,7 @@ function HomePage({
             </div>
           </div>
         </div>
-      </section>
+      </section> : <section className="dashboard-empty" aria-label="Featured story"><p>No published stories are available in this language yet.</p></section>}
 
       <AdPlacements settings={settings} onAdClick={onAdClick} />
 
@@ -1711,15 +1957,18 @@ function HomePage({
           <a className="text-link" href="#/news/local">Explore News <span>↗</span></a>
         </div>
         <div className="home-news-categories">
-          {newsPages.map((category) => {
-            const categoryStories = stories.filter((item) => categorySlug(item.category) === category.slug).slice(0, 3)
-            return <section className="home-news-category" key={category.slug}>
+          {newsPages.map((category, categoryIndex) => {
+            const categoryStories = stories.filter((item) => getStoryCategories(item).some((storyCategory) => categorySlug(storyCategory) === category.slug)).slice(0, 3)
+            return <Fragment key={category.slug}>
+            <section className="home-news-category">
               <div className="home-category-heading"><h3>{category.label}</h3><a href={`#/news/${category.slug}`}>View all ↗</a></div>
-              {categoryStories.map((item) => <a className="home-story-preview" href={storyPageHref(item.id)} key={item.id}>
+              {categoryStories.map((item) =>               <a className="home-story-preview" href={storyPageHref(item.id)} key={item.id}>
                 <strong>{item.title}</strong><span>{item.summary}</span>
               </a>)}
               {categoryStories.length === 0 && <p className="dashboard-empty">No published stories yet.</p>}
             </section>
+            {categoryIndex < newsPages.length - 1 && <div className="home-category-ad"><AdPlacements settings={settings} onAdClick={onAdClick} /></div>}
+            </Fragment>
           })}
         </div>
       </section>
@@ -1812,7 +2061,8 @@ function ChartsPage({
   rows: ChartRow[]
   intro: string
 }) {
-  const isLocal = currentChart.slug.startsWith('local-')
+  const isLocal = currentChart.slug.startsWith('local-') || currentChart.slug === 'east-african-songs'
+  const isEastAfrican = currentChart.slug === 'east-african-songs'
   const isAlbum = currentChart.slug.endsWith('albums')
 
   return (
@@ -1829,18 +2079,28 @@ function ChartsPage({
       <div className="chart-layout">
         <div className="chart-list">
           <div className="chart-list-head"><span>POSITION</span><span>{isAlbum ? 'ALBUM / ARTIST' : 'TRACK / ARTIST'}</span><span>MOVE</span></div>
-          {rows.slice(0, 10).map((row, index) => (
-            <div className="chart-row" key={row.id ?? `${row.artist}-${row.title}`}>
-              <span className="chart-rank">{String(index + 1).padStart(2, '0')}</span>
-              <div className="chart-track">{row.cover && <img className="chart-cover-thumb" src={row.cover} alt={`Cover art for ${row.title}`} />}<strong>{row.title}</strong><span>{row.artist}{row.releaseDate ? ` · Released ${formatStoryDate(row.releaseDate)}` : ''}</span></div>
-              <span className={`chart-movement${row.movement === 'NEW' ? ' is-new' : ''}`}>{row.movement ?? (row.releaseDate ? 'NEW' : '—')}</span>
-            </div>
-          ))}
+          {rows.slice(0, 10).map((row, index) => {
+            const position = index + 1
+            const movement = row.previousPosition === undefined
+              ? { label: row.movement ?? (row.releaseDate ? 'NEW' : '—'), state: row.movement === 'NEW' ? 'is-new' : '' }
+              : row.previousPosition > position
+                ? { label: `↑ ${row.previousPosition - position} · #${row.previousPosition}`, state: 'is-up' }
+                : row.previousPosition < position
+                  ? { label: `↓ ${position - row.previousPosition} · #${row.previousPosition}`, state: 'is-down' }
+                  : { label: `— · #${row.previousPosition}`, state: '' }
+            return (
+              <div className="chart-row" key={row.id ?? `${row.artist}-${row.title}`}>
+                <span className="chart-rank">{String(position).padStart(2, '0')}</span>
+                <div className="chart-track">{row.cover && <img className="chart-cover-thumb" src={row.cover} alt={`Cover art for ${row.title}`} />}<strong>{row.title}</strong><span>{row.artist}{row.releaseDate ? ` · Released ${formatStoryDate(row.releaseDate)}` : ''}</span></div>
+                <span className={`chart-movement ${movement.state}`} aria-label={row.previousPosition === undefined ? movement.label : `${movement.label} from last week's position`}>{movement.label}</span>
+              </div>
+            )
+          })}
           <p className="data-note">Chart rankings are editorial entries and layout samples. No music-platform data is linked or synchronized.</p>
         </div>
         <aside className="chart-aside">
-          <span className="eyebrow">{isLocal ? 'Rwanda · Local Chart' : 'International · Editorial Chart'}</span>
-          <h3>{isLocal ? 'Celebrating local releases.' : 'A selection of global releases.'}</h3>
+          <span className="eyebrow">{isEastAfrican ? 'East Africa · Regional Chart' : isLocal ? 'Rwanda · Local Chart' : 'International · Editorial Chart'}</span>
+          <h3>{isEastAfrican ? 'Celebrating East African releases.' : isLocal ? 'Celebrating local releases.' : 'A selection of global releases.'}</h3>
           <p>Published chart entries are submitted by journalists and reviewed by an editor. The remaining rows are illustrative samples.</p>
           <div className="aside-rule" />
           <span className="aside-index">LEAF / CHARTS / 2026</span>
@@ -1851,7 +2111,7 @@ function ChartsPage({
 }
 
 function HotPicksPage({ picks, settings, onAdClick }: { picks: HotPick[]; settings: SiteSettings; onAdClick: () => void }) {
-  const visiblePicks = picks.slice(0, 20)
+  const visiblePicks = [...picks].sort((left, right) => (left.position ?? 999) - (right.position ?? 999)).slice(0, 20)
   return (
     <div className="inner-page hot-picks-page">
       <SectionHeading eyebrow="🔥 LEAF HOT PICKS" title="Meet the next wave." intro="A spotlight for upcoming artists and new releases. Each feature can link directly to the song’s listening or video page." />
@@ -1880,43 +2140,67 @@ function SponsorBanner({ settings, onAdClick, label }: { settings: SiteSettings;
   const sponsorUrl = getSafeExternalUrl(settings.sponsorUrl)
   return (
     <a className="sponsor-ad-placeholder" href={sponsorUrl ?? '#/contact'} onClick={onAdClick} rel={sponsorUrl ? 'noreferrer' : undefined} target={sponsorUrl ? '_blank' : undefined}>
-      <span className="eyebrow">{label ?? 'Sponsored placement · template'}</span><strong>{settings.sponsorLabel}</strong><small>Primary horizontal banner · creative placeholder</small>{sponsorUrl && <small className="sponsor-ad-link-label">Visit sponsor ↗</small>}
+      {settings.sponsorMedia ? <img className="ad-creative-image sponsor-ad-media" src={settings.sponsorMedia} alt={settings.sponsorLabel} /> : null}
+      <span className="eyebrow">{label ?? 'Main sponsor'}</span><strong>{settings.sponsorLabel}</strong><small>Featured sponsor · visit website or social page</small>{sponsorUrl && <small className="sponsor-ad-link-label">Visit sponsor ↗</small>}
     </a>
   )
 }
 
+function AdCreative({ media, label }: { media: string; label: string }) {
+  if (media) return <img className="ad-creative-image" alt={label || 'LEAF ENT advertisement'} src={media} />
+  return (
+    <span className="leaf-ad-art" aria-label="LEAF ENT advertisement banner">
+      <span className="ad-leaf ad-leaf-left" aria-hidden="true">❧</span>
+      <strong>LEAF ENT</strong>
+      <small>ADVERTISE WITH US</small>
+      <span className="ad-leaf ad-leaf-right" aria-hidden="true">❧</span>
+    </span>
+  )
+}
+
 function AdPlacements({ settings, onAdClick }: { settings: SiteSettings; onAdClick: () => void }) {
+  const railAds = [
+    { label: 'Left rail placement', media: settings.rightRailAdMediaOne, url: settings.rightRailAdMediaOneUrl },
+    { label: 'Right rail placement', media: settings.rightRailAdMediaTwo, url: settings.rightRailAdMediaTwoUrl },
+  ]
+  const secondaryUrl = getSafeExternalUrl(settings.secondaryAdUrl)
   return (
     <section className="ad-showcase" aria-label="Advertisement template placements">
       <div className="horizontal-ad-stack">
         <SponsorBanner settings={settings} onAdClick={onAdClick} />
-        <a className="secondary-ad-placeholder" href="#/contact" onClick={onAdClick}>
-          <span className="eyebrow">Advertisement · template</span><strong>Secondary banner placement</strong><small>Smaller horizontal creative placeholder</small>
+        <a className="secondary-ad-placeholder" href={secondaryUrl ?? '#/contact'} onClick={onAdClick} rel={secondaryUrl ? 'noreferrer' : undefined} target={secondaryUrl ? '_blank' : undefined}>
+          <span className="eyebrow">Advertisement</span><AdCreative media={settings.secondaryAdMedia} label="Secondary advertisement banner" /><small>Advertise with us ↗</small>
         </a>
       </div>
       <div className="vertical-ad-grid">
-        {['Right rail placement 01', 'Right rail placement 02'].map((label) => <a className="vertical-ad-placeholder" href="#/contact" key={label} onClick={onAdClick}><small>ADVERTISEMENT</small><strong>{label}</strong><span>Vertical banner template</span></a>)}
+        {railAds.map(({ label, media, url }) => {
+          const safeUrl = getSafeExternalUrl(url)
+          return <a className="vertical-ad-placeholder" href={safeUrl ?? '#/contact'} key={label} onClick={onAdClick} rel={safeUrl ? 'noreferrer' : undefined} target={safeUrl ? '_blank' : undefined}><small>ADVERTISEMENT</small><AdCreative media={media} label={label} /><span>Visit advertiser ↗</span></a>
+        })}
       </div>
-      <p className="data-note">Advertisement designs are placeholders for preview; no advertiser, impression billing, or ad delivery service is connected.</p>
+      <p className="data-note">Upload a different image or animated GIF for each ad space in Website settings. Contact LEAF ENT to advertise.</p>
     </section>
   )
 }
 
-function NewsPage({ section, stories, settings, onAdClick, query, onQueryChange, publishDate, onPublishDateChange, category, onCategoryChange }: { section: string; stories: Story[]; settings: SiteSettings; onAdClick: () => void; query: string; onQueryChange: (value: string) => void; publishDate: string; onPublishDateChange: (value: string) => void; category: 'all' | StoryCategory; onCategoryChange: (value: 'all' | StoryCategory) => void }) {
+function NewsPage({ section, stories, settings, onAdClick, query }: { section: string; stories: Story[]; settings: SiteSettings; onAdClick: () => void; query: string }) {
   const heading = pageHeadings[section]
-  const isSearching = Boolean(query.trim() || publishDate || category !== 'all')
+  const isSearching = Boolean(query.trim())
   const keywords = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean)
   const filteredStories = stories.filter((story) => {
     if (!isSearching) {
-      return section === 'local'
-        ? story.category === 'Local entertainment'
+      const sectionCategory = section === 'local'
+        ? 'Local entertainment'
         : section === 'international'
-          ? story.category === 'International'
-          : story.category === 'Sports'
+          ? 'International'
+          : section === 'sports'
+            ? 'Sports'
+            : section === 'fashion'
+              ? 'Fashion'
+              : 'Culture'
+      return getStoryCategories(story).includes(sectionCategory)
     }
-    if (category !== 'all' && story.category !== category) return false
-    if (publishDate && (story.publishedAt || story.createdAt || '').slice(0, 10) !== publishDate) return false
-    const searchableText = `${story.title} ${story.summary} ${story.body ?? ''} ${story.category}`.toLocaleLowerCase()
+    const searchableText = `${story.title} ${story.summary} ${story.body ?? ''} ${getStoryCategories(story).join(' ')}`.toLocaleLowerCase()
     return keywords.every((keyword) => searchableText.includes(keyword))
   })
 
@@ -1924,14 +2208,6 @@ function NewsPage({ section, stories, settings, onAdClick, query, onQueryChange,
     <div className="inner-page news-page">
       <SectionHeading eyebrow="News and culture" title={heading.title} intro={heading.intro} />
       <PageTabs base="news" current={section} items={newsPages} />
-      <form className="news-search-form" role="search" onSubmit={(event) => event.preventDefault()}>
-        <div className="news-search-heading"><div><span className="eyebrow">Find A Story</span><strong>Search News</strong></div><span>Search by keyword, publication date, or category.</span></div>
-        <label className="news-keyword-search">Keywords<input aria-label="Search stories by keyword" onChange={(event) => onQueryChange(event.target.value)} placeholder="Title, topic, or phrase" type="search" value={query} /></label>
-        <label>Publication date<input aria-label="Filter stories by publication date" onChange={(event) => onPublishDateChange(event.target.value)} type="date" value={publishDate} /></label>
-        <label>Category<select aria-label="Filter stories by category" onChange={(event) => onCategoryChange(event.target.value as 'all' | StoryCategory)} value={category}><option value="all">All categories</option><option value="Local entertainment">Local Entertainment</option><option value="International">International</option><option value="Sports">Sports</option></select></label>
-        {isSearching && <button className="plain-button news-search-clear" onClick={() => { onQueryChange(''); onPublishDateChange(''); onCategoryChange('all') }} type="button">Clear filters</button>}
-        <p className="news-search-count" aria-live="polite" role="status">{isSearching ? `${filteredStories.length} matching ${filteredStories.length === 1 ? 'story' : 'stories'}` : `${filteredStories.length} stories in ${heading.title}`}</p>
-      </form>
       <div className="news-grid">
         {filteredStories.map((story, index) => (
           <Fragment key={story.id}>
@@ -2215,6 +2491,10 @@ function StoryTipPage({ onStorySubmit, intro }: { onStorySubmit: (event: FormEve
   }
 
   async function submitStory(event: FormEvent<HTMLFormElement>) {
+    if (!event.currentTarget.querySelector<HTMLInputElement>('input[name="storyCategories"]:checked')) {
+      setUploadError('Select at least one story category.')
+      return
+    }
     setSaving(true)
     setUploadError('')
     try {
@@ -2237,11 +2517,11 @@ function StoryTipPage({ onStorySubmit, intro }: { onStorySubmit: (event: FormEve
         <div className="form-heading"><span className="eyebrow">Your story lead</span><span>Share supporting images, a video file, or a video link.</span></div>
         <label>Your name<input autoComplete="name" name="name" placeholder="Name" required /></label>
         <label>Email address<input autoComplete="email" name="email" placeholder="you@example.com" required type="email" /></label>
-        <label>Story section<select defaultValue="Local entertainment" name="category"><option>Local entertainment</option><option>International</option><option>Sports</option></select></label>
+        <fieldset className="editor-wide"><legend>Story categories (select one or more)</legend>{(['Local entertainment', 'International', 'Sports', 'Fashion', 'Culture'] as StoryCategory[]).map((category) => <label className="story-category-checkbox" key={category}><input defaultChecked={category === 'Local entertainment'} name="storyCategories" type="checkbox" value={category} /><span>{category}</span></label>)}</fieldset>
         <label>Suggested title<input name="title" placeholder="What is the story about?" required /></label>
         <label>Story details<textarea name="details" placeholder="Who, what, where, when, and how can we verify it?" required rows={5} /></label>
         <label>Supporting images (up to 4)<input accept="image/*" multiple onChange={(event) => void handleStoryFiles(event.target.files)} type="file" /></label>
-        <label>Video link (optional)<input name="videoLink" placeholder="YouTube or other video URL" type="url" /></label>
+        <label>Video link (required)<input name="videoLink" placeholder="YouTube or other video URL" required type="url" /></label>
         <label>Upload a supporting video (optional)<input accept="video/*" onChange={(event) => { setVideoFile(event.target.files?.[0] ?? null); setUploadError('') }} type="file" /></label>
         {videoFile && <span className="submission-image-note">Selected local video: {videoFile.name} · saved in this browser only.</span>}
         <span className="submission-image-note">Supporting media is reader-provided evidence and does not verify claims by itself.</span>
@@ -2317,7 +2597,7 @@ function LoginPage({ users, onLogin, onCreateAdmin }: { users: DashboardUser[]; 
             <h1>Welcome back.</h1>
             <p className="login-intro">Sign in with the role and credentials issued by your Admin.</p>
             <form className="login-form" onSubmit={submitLogin}>
-              <label>Account type<select onChange={(event) => setRole(event.target.value as UserRole)} required value={role}><option disabled value="">Select your role</option><option>Admin</option><option>Chief Editor</option><option>Journalist</option></select></label>
+              <label>Account type<select onChange={(event) => setRole(event.target.value as UserRole)} required value={role}><option disabled value="">Select your role</option><option>Admin</option><option>Chief Editor</option><option>Journalist</option><option>Web Manager</option></select></label>
               <label>Username<input autoComplete="username" onChange={(event) => setUsername(event.target.value)} required value={username} /></label>
               <label>Password<span className="password-input-wrap"><input autoComplete="current-password" onChange={(event) => setPassword(event.target.value)} required type={showPassword ? 'text' : 'password'} value={password} /><button aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword} onClick={() => setShowPassword((visible) => !visible)} type="button">{showPassword ? 'Hide' : 'Show'}</button></span></label>
               {error && <p className="login-error" role="alert">{error}</p>}
@@ -2439,7 +2719,7 @@ function DashboardPage({
   onDeleteHotPick: (hotPickId: string) => void
   settings: SiteSettings
   onSaveSettings: (settings: SiteSettings) => void
-  onCreateEmployee: (name: string, username: string, email: string, role: 'Chief Editor' | 'Journalist', password: string) => Promise<boolean | null>
+  onCreateEmployee: (name: string, username: string, email: string, role: 'Chief Editor' | 'Journalist' | 'Web Manager', password: string) => Promise<boolean | null>
   onDeleteEmployee: (userId: string) => void
   onUpdateEmployee: (userId: string, updates: Pick<DashboardUser, 'name' | 'username' | 'email' | 'role'>) => boolean
   onSetEmployeePassword: (userId: string, password: string) => Promise<boolean>
@@ -2451,7 +2731,7 @@ function DashboardPage({
   reviewedFeedbackIds: string[]
   onReviewFeedback: (id: string) => void
   onDeleteFeedback: (id: string) => void
-  siteMetrics: { pageViews: number; adClicks: number }
+  siteMetrics: { pageViews: number; adClicks: number; dailyViews?: Record<string, number> }
   storyViews: Record<string, number>
 }) {
   const isAdmin = user.role === 'Admin'
@@ -2469,6 +2749,11 @@ function DashboardPage({
       { slug: 'website', label: 'Website' },
       { slug: 'analytics', label: 'Analytics' },
       { slug: 'team', label: 'Team access' },
+    ] : user.role === 'Web Manager' ? [
+      { slug: 'opinions', label: 'Viewer opinions' },
+      { slug: 'submissions', label: 'Story submissions' },
+      { slug: 'website', label: 'Website' },
+      { slug: 'analytics', label: 'Analytics' },
     ] : user.role === 'Chief Editor' ? [
       { slug: 'opinions', label: 'Viewer opinions' },
       { slug: 'submissions', label: 'Story submissions' },
@@ -2507,7 +2792,7 @@ function DashboardPage({
       </nav>
       {accessDenied && <p className="dashboard-access-note" role="status">That section is not available to your account role.</p>}
       {activeSection === 'website' && <WebsiteSettingsPanel settings={settings} onSave={onSaveSettings} />}
-      {activeSection === 'analytics' && <AnalyticsPanel stories={stories} feedback={feedback} opinions={viewerOpinions} submissions={storySubmissions} metrics={siteMetrics} adRevenue={settings.adRevenue} isAdmin={isAdmin} />}
+      {activeSection === 'analytics' && <AnalyticsPanel stories={stories} feedback={feedback} opinions={viewerOpinions} submissions={storySubmissions} metrics={siteMetrics} isAdmin={isAdmin} />}
       {activeSection === 'team' && <TeamManager users={users} currentUser={user} onCreateEmployee={onCreateEmployee} onDeleteEmployee={onDeleteEmployee} onUpdateEmployee={onUpdateEmployee} onSetEmployeePassword={onSetEmployeePassword} />}
       {activeSection === 'feedback' && <FeedbackPanel user={user} stories={stories} feedback={feedback} reviewedFeedbackIds={reviewedFeedbackIds} onReview={onReviewFeedback} onDelete={onDeleteFeedback} />}
       {activeSection === 'review-results' && user.role === 'Journalist' && <JournalistReviewPanel stories={stories.filter((story) => story.authorId === user.id)} feedback={feedback} storyViews={storyViews} />}
@@ -2581,12 +2866,12 @@ function StoryManager({ stories, users, user, onSaveStory, onDeleteStory, onPubl
   const roleStories = user.role === 'Journalist' ? stories.filter((story) => story.authorId === user.id) : stories
   const visibleStories = activeCategory === 'All'
     ? roleStories
-    : roleStories.filter((story) => story.category === activeCategory)
+    : roleStories.filter((story) => getStoryCategories(story).includes(activeCategory))
 
   function startNewStory() {
     const category = activeCategory === 'All' ? 'Local entertainment' : activeCategory
     setImageError('')
-    setDraft({ id: '', authorId: user.id, status: 'draft', category, title: '', summary: '', body: '', image: '', imageAlt: '', youtubeUrl: '', createdAt: new Date().toISOString(), href: `#/news/${categorySlug(category)}` })
+    setDraft({ id: '', authorId: user.id, status: 'draft', category, categories: [category], language: 'en', title: '', summary: '', body: '', image: '', imageAlt: '', youtubeUrl: '', createdAt: new Date().toISOString(), href: `#/news/${categorySlug(category)}` })
   }
 
   async function handleImageUpload(file?: File) {
@@ -2607,8 +2892,16 @@ function StoryManager({ stories, users, user, onSaveStory, onDeleteStory, onPubl
       setImageError('Upload a story image or provide an image URL.')
       return
     }
-    if (draft.youtubeUrl && !getYouTubeVideoId(draft.youtubeUrl)) {
-      setImageError('Enter a valid YouTube video URL, or leave this field blank.')
+    if (!draft.categories?.length) {
+      setImageError('Select at least one story category.')
+      return
+    }
+    if (!draft.youtubeUrl?.trim()) {
+      setImageError('A YouTube video link is required.')
+      return
+    }
+    if (!getYouTubeVideoId(draft.youtubeUrl)) {
+      setImageError('Enter a valid YouTube video URL.')
       return
     }
     setImageError('')
@@ -2617,8 +2910,9 @@ function StoryManager({ stories, users, user, onSaveStory, onDeleteStory, onPubl
       id: draft.id || createStoryId(),
       createdAt: draft.createdAt || new Date().toISOString(),
       body: draft.body || '',
-      youtubeUrl: draft.youtubeUrl || '',
-      href: `#/news/${categorySlug(draft.category)}`,
+      category: draft.categories?.[0] || draft.category,
+      youtubeUrl: draft.youtubeUrl,
+      href: `#/news/${categorySlug(draft.categories?.[0] || draft.category)}`,
     }
     onSaveStory(savedStory)
     setDraft(null)
@@ -2632,23 +2926,30 @@ function StoryManager({ stories, users, user, onSaveStory, onDeleteStory, onPubl
       </div>
       <div className="story-category-filters" role="group" aria-label="Filter stories by category">
         {categoryFilters.map((category) => {
-          const count = category === 'All' ? roleStories.length : roleStories.filter((story) => story.category === category).length
+          const count = category === 'All' ? roleStories.length : roleStories.filter((story) => getStoryCategories(story).includes(category)).length
           return <button aria-pressed={activeCategory === category} className={activeCategory === category ? 'is-active' : ''} key={category} onClick={() => setActiveCategory(category)} type="button">{category}<span>{count}</span></button>
         })}
       </div>
       {draft && (
         <form className="dashboard-editor" onSubmit={saveDraft}>
           <div className="dashboard-editor-heading"><div><span className="eyebrow">{draft.id ? 'Edit story' : 'New story'}</span><h3>{draft.id ? 'Update the story details' : 'Add a story to the site'}</h3></div><button className="plain-button" onClick={() => setDraft(null)} type="button">Cancel</button></div>
-          <label>Title<input autoFocus onChange={(event) => setDraft({ ...draft, title: event.target.value })} placeholder="Story title" required value={draft.title} /></label>
-          <label>Section<select onChange={(event) => setDraft({ ...draft, category: event.target.value as StoryCategory })} value={draft.category}><option>Local entertainment</option><option>International</option><option>Sports</option></select></label>
-          <label className="editor-wide">Lead<textarea onChange={(event) => setDraft({ ...draft, summary: event.target.value })} placeholder="Write the story lead" required rows={3} value={draft.summary} /></label>
-          <label className="editor-wide">Story body<textarea className="story-body-input" onChange={(event) => setDraft({ ...draft, body: event.target.value })} placeholder="Write the full story" required rows={10} value={draft.body ?? ''} /></label>
-          <label className="editor-wide">YouTube video link (optional)<input onChange={(event) => setDraft({ ...draft, youtubeUrl: event.target.value })} placeholder="https://www.youtube.com/watch?v=..." type="url" value={draft.youtubeUrl ?? ''} /></label>
-          <label className="editor-wide">Image URL<input onChange={(event) => setDraft({ ...draft, image: event.target.value })} placeholder="Paste an image URL or upload an image below" type="url" value={draft.image.startsWith('data:') ? '' : draft.image} /></label>
-          <label className="editor-wide">Upload image<input accept="image/*" onChange={(event) => void handleImageUpload(event.target.files?.[0])} type="file" /></label>
+          <label>Article language<select onChange={(event) => setDraft({ ...draft, language: event.target.value as 'en' | 'rw' })} required value={draft.language ?? 'en'}><option value="en">English</option><option value="rw">Kinyarwanda</option></select></label>
+          <label>{draft.language === 'rw' ? 'Umutwe w\'inkuru' : 'Title'}<input autoFocus onChange={(event) => setDraft({ ...draft, title: event.target.value })} placeholder={draft.language === 'rw' ? 'Umutwe w\'inkuru' : 'Story title'} required value={draft.title} /></label>
+          <fieldset className="editor-wide"><legend>Story categories (select one or more)</legend>{(['Local entertainment', 'International', 'Sports', 'Fashion', 'Culture'] as StoryCategory[]).map((category) => {
+            const selected = draft.categories?.includes(category) ?? false
+            return <label className="story-category-checkbox" key={category}><input checked={selected} onChange={(event) => {
+              const current = draft.categories?.length ? draft.categories : [draft.category]
+              const next = event.target.checked ? [...current, category].filter((value, index, values) => values.indexOf(value) === index) : current.filter((value) => value !== category)
+              setDraft({ ...draft, categories: next, category: next[0] || draft.category })
+            }} type="checkbox" /><span>{category}</span></label>
+          })}</fieldset>
+          <label className="editor-wide">{draft.language === 'rw' ? 'Incamake y\'inkuru' : 'Lead'}<textarea onChange={(event) => setDraft({ ...draft, summary: event.target.value })} placeholder={draft.language === 'rw' ? 'Andika incamake y\'inkuru' : 'Write the story lead'} required rows={3} value={draft.summary} /></label>
+          <label className="editor-wide">{draft.language === 'rw' ? 'Umubiri w\'inkuru' : 'Story body'}<textarea className="story-body-input" onChange={(event) => setDraft({ ...draft, body: event.target.value })} placeholder={draft.language === 'rw' ? 'Andika inkuru yose' : 'Write the full story'} required rows={10} value={draft.body ?? ''} /></label>
+          <label className="editor-wide">YouTube video link (required)<input onChange={(event) => setDraft({ ...draft, youtubeUrl: event.target.value })} placeholder="https://www.youtube.com/watch?v=..." required type="url" value={draft.youtubeUrl ?? ''} /></label>
+          <label className="editor-wide">Insert article image<input accept="image/*" onChange={(event) => void handleImageUpload(event.target.files?.[0])} required={!draft.image} type="file" /></label>
           {imageError && <p className="login-error editor-wide" role="alert">{imageError}</p>}
           {draft.image && <div className="story-image-preview editor-wide"><img alt={draft.imageAlt || 'Story image preview'} src={draft.image} /><span>Story image preview</span></div>}
-          <label className="editor-wide">Image description<input onChange={(event) => setDraft({ ...draft, imageAlt: event.target.value })} placeholder="Describe the image" required value={draft.imageAlt} /></label>
+          <label className="editor-wide">{draft.language === 'rw' ? 'Ibisobanuro by\'ishusho' : 'Image description'}<input onChange={(event) => setDraft({ ...draft, imageAlt: event.target.value })} placeholder={draft.language === 'rw' ? 'Sobanura ishusho' : 'Describe the image'} required value={draft.imageAlt} /></label>
           <div className="editor-actions"><button className="green-button" type="submit">Save story <span>↗</span></button></div>
         </form>
       )}
@@ -2657,7 +2958,7 @@ function StoryManager({ stories, users, user, onSaveStory, onDeleteStory, onPubl
         {visibleStories.map((story) => (
           <article className="story-admin-row" key={story.id}>
             <div className="story-admin-main"><img src={story.image} alt="" /><div><strong>{story.title}</strong><span>{story.summary}</span><small>{users.find((editor) => editor.id === story.authorId)?.name ?? 'LEAF Editorial Desk'} · {formatStoryDate(story.publishedAt || story.createdAt)}</small></div></div>
-            <span className="story-category-label">{story.category}<small className={`story-status is-${story.status}`}>{story.status === 'submitted' ? 'Awaiting editor review' : story.status === 'approved' ? 'Accepted · ready to publish' : story.status === 'rejected' ? 'Rejected · changes requested' : story.status === 'published' ? 'Published' : 'Draft'}</small>{story.status === 'rejected' && story.reviewNote && <small className="story-review-note">{story.reviewNote}</small>}</span>
+            <span className="story-category-label">{getStoryCategories(story).join(' · ')} · {(story.language ?? 'en') === 'rw' ? 'Kinyarwanda' : 'English'}<small className={`story-status is-${story.status}`}>{story.status === 'submitted' ? 'Awaiting editor review' : story.status === 'approved' ? 'Accepted · ready to publish' : story.status === 'rejected' ? 'Rejected · changes requested' : story.status === 'published' ? 'Published' : 'Draft'}</small>{story.status === 'rejected' && story.reviewNote && <small className="story-review-note">{story.reviewNote}</small>}</span>
             {pendingDeleteId === story.id ? (
               <div className="delete-confirm"><span>Remove this story?</span><button onClick={() => { onDeleteStory(story.id); setPendingDeleteId(null) }} type="button">Confirm</button><button onClick={() => setPendingDeleteId(null)} type="button">Keep</button></div>
             ) : (
@@ -2690,7 +2991,7 @@ function ChartEntryManager({ entries, user, onSave, onSubmit, onPublish, onDelet
   function startNewEntry() {
     setError('')
     setCoverFile(null)
-    setDraft({ id: '', authorId: user.id, status: 'draft', chartSlug: chartPages[0].slug, artist: '', title: '', cover: '', releaseDate: '', createdAt: new Date().toISOString() })
+    setDraft({ id: '', authorId: user.id, status: 'draft', chartSlug: chartPages[0].slug, artist: '', title: '', cover: '', releaseDate: '', position: 1, createdAt: new Date().toISOString() })
   }
 
   async function uploadCover(file: File | undefined) {
@@ -2716,6 +3017,10 @@ function ChartEntryManager({ entries, user, onSave, onSubmit, onPublish, onDelet
     }
     if (!draft.releaseDate) {
       setError('Select the release date.')
+      return
+    }
+    if (draft.position === undefined || !Number.isInteger(draft.position) || draft.position < 1 || draft.position > 10) {
+      setError('Choose this week’s chart position from 1 to 10.')
       return
     }
     if (!draft.cover.startsWith('data:')) {
@@ -2744,8 +3049,8 @@ function ChartEntryManager({ entries, user, onSave, onSubmit, onPublish, onDelet
         <label>Title<input autoFocus onChange={(event) => setDraft({ ...draft, title: event.target.value })} placeholder="Song or album title" required value={draft.title} /></label>
         <label>Artist<input onChange={(event) => setDraft({ ...draft, artist: event.target.value })} placeholder="Artist name" required value={draft.artist} /></label>
         <label>Release date<input onChange={(event) => setDraft({ ...draft, releaseDate: event.target.value })} required type="date" value={draft.releaseDate} /></label>
-        <label className="editor-wide">Cover image URL<input onChange={(event) => setDraft({ ...draft, cover: event.target.value })} placeholder="https://…" type="url" value={draft.cover.startsWith('data:') ? '' : draft.cover} /></label>
-        <label className="editor-wide">Upload cover image<input accept="image/*" onChange={(event) => { setCoverFile(event.target.files?.[0] ?? null); void uploadCover(event.target.files?.[0]) }} type="file" /></label>
+        <label>This week’s chart position<input max="10" min="1" onChange={(event) => setDraft({ ...draft, position: event.target.value ? Number(event.target.value) : undefined })} required type="number" value={draft.position ?? ''} /></label>
+        <label className="editor-wide">Insert cover image<input accept="image/*" onChange={(event) => { setCoverFile(event.target.files?.[0] ?? null); void uploadCover(event.target.files?.[0]) }} required={!draft.cover} type="file" /></label>
         {draft.cover && <div className="story-image-preview editor-wide"><img src={draft.cover} alt={`Cover preview for ${draft.title || 'chart entry'}`} /><span>Cover preview · saved in this browser</span><button className="plain-button" onClick={() => { setDraft({ ...draft, cover: '' }); setCoverFile(null) }} type="button">Remove cover</button></div>}
         {coverFile && <span className="submission-image-note editor-wide">Selected: {coverFile.name}</span>}
         {error && <p className="login-error" role="alert">{error}</p>}
@@ -2756,7 +3061,7 @@ function ChartEntryManager({ entries, user, onSave, onSubmit, onPublish, onDelet
           const canEdit = isEditor || (entry.authorId === user.id && entry.status === 'draft')
           return <article className="chart-entry-row" key={entry.id}>
             {entry.cover && <img className="chart-entry-cover" src={entry.cover} alt={`Cover art for ${entry.title}`} />}
-            <div className="chart-entry-copy"><span className={`story-status${entry.status === 'published' ? ' is-published' : ''}`}>{entry.status === 'submitted' ? 'Submitted for review' : entry.status}</span><h3>{entry.title}</h3><p>{entry.artist} · {chartPages.find((chart) => chart.slug === entry.chartSlug)?.label} · Released {formatStoryDate(entry.releaseDate)}</p></div>
+            <div className="chart-entry-copy"><span className={`story-status${entry.status === 'published' ? ' is-published' : ''}`}>{entry.status === 'submitted' ? 'Submitted for review' : entry.status}</span><h3>{entry.title}</h3><p>{entry.artist} · {chartPages.find((chart) => chart.slug === entry.chartSlug)?.label} · Released {formatStoryDate(entry.releaseDate)}{entry.previousPosition ? ` · Last week #${entry.previousPosition}` : ''}</p></div>
             <div className="chart-entry-actions">
               {canEdit && <button className="plain-button" onClick={() => { setDraft(entry); setError(''); setCoverFile(null) }} type="button">Edit</button>}
               {user.role === 'Journalist' && entry.status === 'draft' && <button className="plain-button" onClick={() => onSubmit(entry.id)} type="button">Submit for Review</button>}
@@ -2773,8 +3078,6 @@ function ChartEntryManager({ entries, user, onSave, onSubmit, onPublish, onDelet
 
 function PodcastManager({ episodes, users, user, onSave, onPublish, onDelete }: { episodes: PodcastEpisode[]; users: DashboardUser[]; user: DashboardUser; onSave: (episode: PodcastEpisode) => void; onPublish: (episodeId: string) => void; onDelete: (episodeId: string) => void }) {
   const [draft, setDraft] = useState<PodcastEpisode | null>(null)
-  const [videoFile, setVideoFile] = useState<File | null>(null)
-  const [videoSource, setVideoSource] = useState<'local' | 'youtube'>('youtube')
   const [error, setError] = useState('')
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null)
   const isEditor = user.role !== 'Journalist'
@@ -2782,54 +3085,26 @@ function PodcastManager({ episodes, users, user, onSave, onPublish, onDelete }: 
 
   function startNewEpisode() {
     setError('')
-    setVideoFile(null)
-    setVideoSource('youtube')
     setDraft({ id: '', authorId: user.id, status: 'draft', category: 'Local entertainment', title: '', summary: '', youtubeUrl: '', createdAt: new Date().toISOString() })
-  }
-
-  function changeVideoSource(source: 'local' | 'youtube') {
-    setVideoSource(source)
-    setVideoFile(null)
-    setError('')
-    setDraft((current) => current ? {
-      ...current,
-      youtubeUrl: source === 'local' ? '' : current.youtubeUrl,
-      localVideoKey: source === 'youtube' ? undefined : current.localVideoKey,
-    } : current)
-  }
-
-  async function uploadThumbnail(file: File | undefined) {
-    if (!file || !draft) return
-    setError('')
-    try {
-      const thumbnail = await optimizeStoryImage(file)
-      setDraft((current) => current ? { ...current, thumbnail } : current)
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Could not process this thumbnail.')
-    }
   }
 
   async function saveEpisode(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!draft) return
-    if (videoSource === 'youtube' && !getYouTubeVideoId(draft.youtubeUrl)) {
+    if (!getYouTubeVideoId(draft.youtubeUrl)) {
       setError('Add a valid YouTube video link.')
       return
     }
-    if (videoSource === 'local' && !videoFile && !draft.localVideoKey) {
-      setError('Upload a local video for this LEAF Exclusive episode.')
-      return
-    }
     try {
-      const localVideoKey = videoSource === 'local' ? videoFile ? await saveLocalVideo(videoFile) : draft.localVideoKey : undefined
       onSave({
         ...draft,
         id: draft.id || createStoryId(),
-        youtubeUrl: videoSource === 'youtube' ? draft.youtubeUrl : '',
-        localVideoKey,
+        youtubeUrl: draft.youtubeUrl,
+        localVideoKey: undefined,
+        category: undefined,
+        thumbnail: undefined,
       })
       setDraft(null)
-      setVideoFile(null)
       setError('')
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Could not save this episode.')
@@ -2838,8 +3113,6 @@ function PodcastManager({ episodes, users, user, onSave, onPublish, onDelete }: 
 
   function editEpisode(episode: PodcastEpisode) {
     setDraft(episode)
-    setVideoSource(episode.localVideoKey ? 'local' : 'youtube')
-    setVideoFile(null)
     setError('')
   }
 
@@ -2875,25 +3148,13 @@ function PodcastManager({ episodes, users, user, onSave, onPublish, onDelete }: 
       {draft && <form className="dashboard-editor podcast-editor" onSubmit={saveEpisode}>
         <div className="dashboard-editor-heading"><div><span className="eyebrow">{draft.id ? 'Edit episode' : 'New episode'}</span><h3>{draft.id ? 'Update episode details' : 'Add a podcast episode'}</h3></div><button className="plain-button" onClick={() => setDraft(null)} type="button">Cancel</button></div>
         <label className="editor-wide">Title<input autoFocus onChange={(event) => setDraft({ ...draft, title: event.target.value })} placeholder="Episode title" required value={draft.title} /></label>
-        <label className="editor-wide">Summary<textarea onChange={(event) => setDraft({ ...draft, summary: event.target.value })} placeholder="What will listeners hear about?" required rows={4} value={draft.summary} /></label>
-        <label className="editor-wide">Category<select onChange={(event) => setDraft({ ...draft, category: event.target.value as PodcastCategory })} value={draft.category ?? 'Local entertainment'}>{podcastCategories.map((category) => <option key={category} value={category}>{category}</option>)}</select></label>
-        <label className="editor-wide">Thumbnail image URL (optional)<input onChange={(event) => setDraft({ ...draft, thumbnail: event.target.value })} placeholder="https://…" type="url" value={draft.thumbnail?.startsWith('data:') ? '' : draft.thumbnail ?? ''} /></label>
-        <label className="editor-wide">Upload thumbnail image (optional)<input accept="image/*" onChange={(event) => { void uploadThumbnail(event.target.files?.[0]) }} type="file" /></label>
-        {draft.thumbnail && <div className="story-image-preview editor-wide"><img src={draft.thumbnail} alt={`Thumbnail preview for ${draft.title || 'new episode'}`} /><span>Thumbnail preview · saved with the episode in this browser</span><button className="plain-button" onClick={() => setDraft({ ...draft, thumbnail: '' })} type="button">Remove thumbnail</button></div>}
-        <label className="editor-wide">Video source<select onChange={(event) => changeVideoSource(event.target.value as 'local' | 'youtube')} value={videoSource}><option value="youtube">YouTube link · YouTube-hosted</option><option value="local">Local upload · LEAF Exclusive</option></select></label>
-        {videoSource === 'youtube'
-          ? <label className="editor-wide">YouTube video link<input onChange={(event) => setDraft({ ...draft, youtubeUrl: event.target.value })} placeholder="https://www.youtube.com/watch?v=..." required type="url" value={draft.youtubeUrl} /></label>
-          : <label className="editor-wide">Upload local video · LEAF Exclusive<input accept="video/*" onChange={(event) => setVideoFile(event.target.files?.[0] ?? null)} required={!draft.localVideoKey} type="file" /></label>}
-        {videoSource === 'local' && videoFile && <span className="submission-image-note editor-wide">Selected: {videoFile.name} · stored in this browser’s IndexedDB and streamed in the LEAF player.</span>}
-        {videoSource === 'local' && draft.localVideoKey && !videoFile && <span className="submission-image-note editor-wide">A LEAF Exclusive local video is already attached. Select another file to replace it.</span>}
-        {videoSource === 'local' && <p className="podcast-local-storage-note editor-wide">Local uploads are marked LEAF Exclusive and play only inside this site. This prototype stores video in this browser, so server storage is required for delivery to other devices.</p>}
+        <label className="editor-wide">Caption (optional)<textarea onChange={(event) => setDraft({ ...draft, summary: event.target.value })} placeholder="Add a short episode caption" rows={4} value={draft.summary} /></label>
+        <label className="editor-wide">YouTube video link (required)<input onChange={(event) => setDraft({ ...draft, youtubeUrl: event.target.value })} placeholder="https://www.youtube.com/watch?v=..." required type="url" value={draft.youtubeUrl} /></label>
         {error && <p className="login-error" role="alert">{error}</p>}
         <div className="editor-actions"><button className="green-button" type="submit">Save episode <span>↗</span></button><span className="form-success">{isEditor ? 'Saved episodes remain drafts until published.' : 'Your episode will be a draft until an editor publishes it.'}</span></div>
       </form>}
       {visibleEpisodes.length === 0 ? <p className="dashboard-empty">No podcast episodes here yet. Add an episode to start the conversation.</p> : <>
-        {renderEpisodeGroup(visibleEpisodes.filter((episode) => getPodcastVideoSource(episode) === 'local'), 'local')}
         {renderEpisodeGroup(visibleEpisodes.filter((episode) => getPodcastVideoSource(episode) === 'youtube'), 'youtube')}
-        {renderEpisodeGroup(visibleEpisodes.filter((episode) => getPodcastVideoSource(episode) === 'preview'), 'preview')}
       </>}
     </section>
   )
@@ -2901,13 +3162,26 @@ function PodcastManager({ episodes, users, user, onSave, onPublish, onDelete }: 
 
 function HotPickManager({ picks, user, onSave, onPublish, onDelete }: { picks: HotPick[]; user: DashboardUser; onSave: (pick: HotPick) => void; onPublish: (id: string) => void; onDelete: (id: string) => void }) {
   const [draft, setDraft] = useState<HotPick | null>(null)
+  const [coverFile, setCoverFile] = useState<File | null>(null)
   const [error, setError] = useState('')
   const isEditor = user.role !== 'Journalist'
   const visiblePicks = isEditor ? picks : picks.filter((pick) => pick.authorId === user.id)
 
   function startNew() {
     setError('')
-    setDraft({ id: '', authorId: user.id, status: 'draft', artist: '', title: '', genre: '', cover: '', link: '', createdAt: new Date().toISOString() })
+    setCoverFile(null)
+    setDraft({ id: '', authorId: user.id, status: 'draft', artist: '', title: '', genre: '', cover: '', link: '', position: 1, createdAt: new Date().toISOString() })
+  }
+
+  async function uploadCover(file: File | undefined) {
+    if (!file || !draft) return
+    setError('')
+    try {
+      const cover = await optimizeStoryImage(file)
+      setDraft((current) => current ? { ...current, cover } : current)
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Could not process this cover image.')
+    }
   }
 
   function save(event: FormEvent<HTMLFormElement>) {
@@ -2915,6 +3189,14 @@ function HotPickManager({ picks, user, onSave, onPublish, onDelete }: { picks: H
     if (!draft) return
     if (!draft.genre.trim()) {
       setError('Enter the song genre.')
+      return
+    }
+    if (draft.position === undefined || !Number.isInteger(draft.position) || draft.position < 1 || draft.position > 20) {
+      setError('Choose a Hot Pick position from 1 to 20.')
+      return
+    }
+    if (!draft.cover) {
+      setError('Insert a cover image.')
       return
     }
     try {
@@ -2935,7 +3217,9 @@ function HotPickManager({ picks, user, onSave, onPublish, onDelete }: { picks: H
         <label>Song title<input onChange={(event) => setDraft({ ...draft, title: event.target.value })} required value={draft.title} /></label>
         <label>Artist name<input onChange={(event) => setDraft({ ...draft, artist: event.target.value })} required value={draft.artist} /></label>
         <label>Genre<input onChange={(event) => setDraft({ ...draft, genre: event.target.value })} placeholder="e.g. Afro-pop, R&B, Hip-hop" required value={draft.genre} /></label>
-        <label className="editor-wide">Cover image URL<input onChange={(event) => setDraft({ ...draft, cover: event.target.value })} placeholder="https://…" type="url" value={draft.cover} /></label>
+        <label>Weekly position<input max="20" min="1" onChange={(event) => setDraft({ ...draft, position: event.target.value ? Number(event.target.value) : undefined })} required type="number" value={draft.position ?? ''} /></label>
+        <label className="editor-wide">Insert cover picture<input accept="image/*" onChange={(event) => { setCoverFile(event.target.files?.[0] ?? null); void uploadCover(event.target.files?.[0]) }} required={!draft.cover} type="file" /></label>
+        {draft.cover && <div className="story-image-preview editor-wide"><img src={draft.cover} alt={`Cover preview for ${draft.title || 'Hot Pick'}`} /><span>Cover preview · saved in this browser</span>{coverFile && <small>{coverFile.name}</small>}</div>}
         <label className="editor-wide">Song or video link<input onChange={(event) => setDraft({ ...draft, link: event.target.value })} placeholder="YouTube, Audiomack, or another platform link" type="url" value={draft.link} /></label>
         {error && <p className="login-error editor-wide" role="alert">{error}</p>}
         <div className="editor-actions"><button className="green-button" type="submit">Save Hot Pick <span>↗</span></button><span className="form-success">{isEditor ? 'New items remain drafts until published.' : 'An editor must publish your draft.'}</span></div>
@@ -2956,17 +3240,24 @@ function HotPickManager({ picks, user, onSave, onPublish, onDelete }: { picks: H
   )
 }
 
-function AnalyticsPanel({ stories, feedback, opinions, submissions, metrics, adRevenue, isAdmin }: { stories: Story[]; feedback: FeedbackMessage[]; opinions: ViewerOpinion[]; submissions: StorySubmission[]; metrics: { pageViews: number; adClicks: number }; adRevenue: string; isAdmin: boolean }) {
+function AnalyticsPanel({ stories, feedback, opinions, submissions, metrics, isAdmin }: { stories: Story[]; feedback: FeedbackMessage[]; opinions: ViewerOpinion[]; submissions: StorySubmission[]; metrics: { pageViews: number; adClicks: number; dailyViews?: Record<string, number> }; isAdmin: boolean }) {
   const published = stories.filter((story) => story.status === 'published').length
   const engagementCount = feedback.length + opinions.length + submissions.length
+  const dailyRows = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date()
+    date.setDate(date.getDate() - (6 - index))
+    const key = date.toISOString().slice(0, 10)
+    return { key, label: date.toLocaleDateString('en', { weekday: 'short' }), value: metrics.dailyViews?.[key] || 0 }
+  })
+  const maxDaily = Math.max(1, ...dailyRows.map((row) => row.value))
   return (
     <section className="analytics-panel">
-      <div className="dashboard-section-heading"><div><span className="eyebrow">Admin overview</span><h2>Website analytics</h2><p>Prototype counters stored in this browser; ad revenue is entered manually and is not connected to an ad network.</p></div></div>
+      <div className="dashboard-section-heading"><div><span className="eyebrow">Admin overview</span><h2>Website analytics</h2><p>Prototype counters stored in this browser; advertisement clicks are not connected to an ad network.</p></div></div>
       <div className={`analytics-grid${isAdmin ? '' : ' is-editor-view'}`}>
         {isAdmin && <><article><span>PAGE VIEWS</span><strong>{metrics.pageViews}</strong><small>Local route visits</small></article><article><span>AD CLICKS</span><strong>{metrics.adClicks}</strong><small>Template placement clicks</small></article></>}
         <article><span>STORY ENGAGEMENTS</span><strong>{engagementCount}</strong><small>Feedback, opinions, and story tips</small></article>
-        {isAdmin && <article><span>AD REVENUE</span><strong>{Number(adRevenue || 0).toLocaleString('en', { style: 'currency', currency: 'USD' })}</strong><small>Manual estimate · USD</small></article>}
       </div>
+      {isAdmin && <div className="analytics-chart" aria-label="Page views over the last seven days"><div className="analytics-chart-heading"><span className="eyebrow">Traffic trend</span><strong>Last 7 days</strong></div><div className="analytics-bars">{dailyRows.map((row) => <div className="analytics-bar-column" key={row.key}><span>{row.value}</span><div className="analytics-bar-track"><div className="analytics-bar" style={{ height: `${Math.max(row.value ? 12 : 4, (row.value / maxDaily) * 100)}%` }} /></div><small>{row.label}</small></div>)}</div></div>}
       <div className="analytics-table">
         <div><span>Published stories</span><strong>{published} / {stories.length}</strong></div>
         <div><span>Podcast episodes</span><strong>See Podcast management</strong></div>
@@ -2980,7 +3271,7 @@ function AnalyticsPanel({ stories, feedback, opinions, submissions, metrics, adR
 function WebsiteSettingsPanel({ settings, onSave }: { settings: SiteSettings; onSave: (settings: SiteSettings) => void }) {
   const [draft, setDraft] = useState(settings)
   const [saved, setSaved] = useState(false)
-  const [headerAdUploadError, setHeaderAdUploadError] = useState('')
+  const [adUploadErrors, setAdUploadErrors] = useState<Partial<Record<AdMediaField, string>>>({})
 
   function updateField(field: keyof SiteSettings, value: string) {
     setDraft((current) => ({ ...current, [field]: value }))
@@ -2993,66 +3284,98 @@ function WebsiteSettingsPanel({ settings, onSave }: { settings: SiteSettings; on
     setSaved(true)
   }
 
-  async function handleHeaderAdUpload(file?: File) {
+  async function handleAdUpload(field: AdMediaField, file?: File) {
     if (!file) return
-    setHeaderAdUploadError('')
-    if (file.type !== 'image/gif' && !file.name.toLowerCase().endsWith('.gif')) {
-      setHeaderAdUploadError('Choose an animated GIF file.')
+    setAdUploadErrors((current) => ({ ...current, [field]: '' }))
+    const supportedImage = file.type.startsWith('image/') || /\.(gif|jpe?g|png|webp|avif)$/i.test(file.name)
+    if (!supportedImage) {
+      setAdUploadErrors((current) => ({ ...current, [field]: 'Choose an image file (GIF, JPG, PNG, WebP, or AVIF).' }))
       return
     }
-    if (file.size > 2 * 1024 * 1024) {
-      setHeaderAdUploadError('Choose a GIF smaller than 2 MB.')
+    const maxSize = field === 'headerAdMedia' ? 2 * 1024 * 1024 : 1024 * 1024
+    if (file.size > maxSize) {
+      setAdUploadErrors((current) => ({ ...current, [field]: `Choose an image smaller than ${maxSize / (1024 * 1024)} MB.` }))
       return
     }
     try {
-      updateField('headerAdMedia', await readFileAsDataUrl(file))
+      updateField(field, await readFileAsDataUrl(file))
     } catch (error) {
-      setHeaderAdUploadError(error instanceof Error ? error.message : 'The GIF file could not be read.')
+      setAdUploadErrors((current) => ({ ...current, [field]: error instanceof Error ? error.message : 'The image file could not be read.' }))
     }
   }
+
+  const adMediaFields: { field: AdMediaField; label: string; maxSize: string }[] = [
+    { field: 'logoMedia', label: 'Website logo', maxSize: '1 MB' },
+    { field: 'headerAdMedia', label: 'Header banner', maxSize: '2 MB' },
+    { field: 'secondaryAdMedia', label: 'Secondary horizontal banner', maxSize: '1 MB' },
+    { field: 'rightRailAdMediaOne', label: 'Left side banner', maxSize: '1 MB' },
+    { field: 'rightRailAdMediaTwo', label: 'Right side banner', maxSize: '1 MB' },
+    { field: 'sponsorMedia', label: 'Main sponsor banner', maxSize: '2 MB' },
+  ]
 
   return (
     <section className="website-manager">
       <div className="dashboard-section-heading"><div><span className="eyebrow">Public identity</span><h2>Website settings</h2><p>These details are reflected in the public header, footer and contact page.</p></div></div>
       <form className="website-settings-form" onSubmit={saveSettings}>
         <label>Website name<input onChange={(event) => updateField('brandName', event.target.value)} required value={draft.brandName} /></label>
+        <label>Izina ry'urubuga (Kinyarwanda)<input onChange={(event) => updateField('rwBrandName', event.target.value)} value={draft.rwBrandName ?? ''} /></label>
         <label>Company motto<input onChange={(event) => updateField('motto', event.target.value)} required value={draft.motto} /></label>
+        <label>Imvugo nkuru (Kinyarwanda)<input onChange={(event) => updateField('rwMotto', event.target.value)} value={draft.rwMotto ?? ''} /></label>
         <label>Public contact email<input onChange={(event) => updateField('contactEmail', event.target.value)} required type="email" value={draft.contactEmail} /></label>
         <label>Header announcement<input onChange={(event) => updateField('announcement', event.target.value)} required value={draft.announcement} /></label>
+        <label>Itangazo ryo mu mutwe (Kinyarwanda)<input onChange={(event) => updateField('rwAnnouncement', event.target.value)} value={draft.rwAnnouncement ?? ''} /></label>
         <label>Header supporting line<input onChange={(event) => updateField('headerKicker', event.target.value)} required value={draft.headerKicker} /></label>
+        <label>Interuro ishyigikira umutwe (Kinyarwanda)<input onChange={(event) => updateField('rwHeaderKicker', event.target.value)} value={draft.rwHeaderKicker ?? ''} /></label>
         <label>Masthead descriptor<input onChange={(event) => updateField('mastheadDescriptor', event.target.value)} required value={draft.mastheadDescriptor} /></label>
+        <label>Ibisobanuro by'umutwe (Kinyarwanda)<input onChange={(event) => updateField('rwMastheadDescriptor', event.target.value)} value={draft.rwMastheadDescriptor ?? ''} /></label>
         <label>Home feature label<input onChange={(event) => updateField('homeStoriesEyebrow', event.target.value)} required value={draft.homeStoriesEyebrow} /></label>
+        <label>Umwirondoro w'inkuru y'ahabanza (Kinyarwanda)<input onChange={(event) => updateField('rwHomeStoriesEyebrow', event.target.value)} value={draft.rwHomeStoriesEyebrow ?? ''} /></label>
         <label>Home updates label<input onChange={(event) => updateField('homeUpdatesEyebrow', event.target.value)} required value={draft.homeUpdatesEyebrow} /></label>
+        <label>Umwirondoro w'ubutumwa bushya (Kinyarwanda)<input onChange={(event) => updateField('rwHomeUpdatesEyebrow', event.target.value)} value={draft.rwHomeUpdatesEyebrow ?? ''} /></label>
         <label>Home updates heading<input onChange={(event) => updateField('homeUpdatesTitle', event.target.value)} required value={draft.homeUpdatesTitle} /></label>
+        <label>Umutwe w'ubutumwa bushya (Kinyarwanda)<input onChange={(event) => updateField('rwHomeUpdatesTitle', event.target.value)} value={draft.rwHomeUpdatesTitle ?? ''} /></label>
         <label>Charts introduction<textarea onChange={(event) => updateField('chartIntro', event.target.value)} required rows={2} value={draft.chartIntro} /></label>
+        <label>Ibisobanuro by'imbonerahamwe (Kinyarwanda)<textarea onChange={(event) => updateField('rwChartIntro', event.target.value)} rows={2} value={draft.rwChartIntro ?? ''} /></label>
         <label>Podcast introduction<textarea onChange={(event) => updateField('podcastIntro', event.target.value)} required rows={2} value={draft.podcastIntro} /></label>
+        <label>Ibisobanuro by'ibiganiro (Kinyarwanda)<textarea onChange={(event) => updateField('rwPodcastIntro', event.target.value)} rows={2} value={draft.rwPodcastIntro ?? ''} /></label>
         <label>Contact introduction<textarea onChange={(event) => updateField('contactIntro', event.target.value)} required rows={2} value={draft.contactIntro} /></label>
+        <label>Ibisobanuro byo gutwandikira (Kinyarwanda)<textarea onChange={(event) => updateField('rwContactIntro', event.target.value)} rows={2} value={draft.rwContactIntro ?? ''} /></label>
         <label>Instagram URL<input onChange={(event) => updateField('socialInstagram', event.target.value)} required type="url" value={draft.socialInstagram} /></label>
         <label>YouTube URL<input onChange={(event) => updateField('socialYouTube', event.target.value)} required type="url" value={draft.socialYouTube} /></label>
         <label>TikTok URL<input onChange={(event) => updateField('socialTikTok', event.target.value)} required type="url" value={draft.socialTikTok} /></label>
         <label>Facebook URL<input onChange={(event) => updateField('socialFacebook', event.target.value)} required type="url" value={draft.socialFacebook} /></label>
-        <label>Logo image URL<input onChange={(event) => updateField('logoUrl', event.target.value)} placeholder="Leave blank to use the text logo" type="url" value={draft.logoUrl} /></label>
-        <label>Header ad placeholder label<input onChange={(event) => updateField('headerAdLabel', event.target.value)} required value={draft.headerAdLabel} /></label>
-        <label className="settings-wide">Animated header ad (GIF, up to 2 MB)<input accept="image/gif,.gif" onChange={(event) => void handleHeaderAdUpload(event.target.files?.[0])} type="file" /></label>
-        {headerAdUploadError && <p className="media-error settings-wide" role="alert">{headerAdUploadError}</p>}
-        {draft.headerAdMedia && <div className="header-ad-settings-preview settings-wide"><img alt="Animated header banner preview" src={draft.headerAdMedia} /><button className="plain-button" onClick={() => updateField('headerAdMedia', '')} type="button">Remove GIF</button></div>}
-        <p className="data-note settings-wide">The GIF is stored in this browser and displays at full header width. Keep the file under 2 MB to fit the prototype's local storage.</p>
+        <label>Header ad image description<input onChange={(event) => updateField('headerAdLabel', event.target.value)} required value={draft.headerAdLabel} /></label>
+        <label>Ibisobanuro by'itangazo ryo mu mutwe (Kinyarwanda)<input onChange={(event) => updateField('rwHeaderAdLabel', event.target.value)} value={draft.rwHeaderAdLabel ?? ''} /></label>
+        {adMediaFields.map(({ field, label, maxSize }) => (
+          <div className="settings-wide ad-upload-field" key={field}>
+            <label>{label} creative (image or animated GIF, up to {maxSize})<input accept="image/*" onChange={(event) => void handleAdUpload(field, event.target.files?.[0])} type="file" /></label>
+            {adUploadErrors[field] && <p className="media-error" role="alert">{adUploadErrors[field]}</p>}
+            {draft[field] && <div className="settings-ad-preview"><AdCreative media={draft[field]} label={`${label} preview`} /><button className="plain-button" onClick={() => updateField(field, '')} type="button">Remove creative</button></div>}
+          </div>
+        ))}
+        <label>Header banner link URL<input onChange={(event) => updateField('headerAdUrl', event.target.value)} placeholder="https://..." type="url" value={draft.headerAdUrl} /></label>
+        <label>Second horizontal banner link URL<input onChange={(event) => updateField('secondaryAdUrl', event.target.value)} placeholder="https://..." type="url" value={draft.secondaryAdUrl} /></label>
+        <label>Left side banner link URL<input onChange={(event) => updateField('rightRailAdMediaOneUrl', event.target.value)} placeholder="https://..." type="url" value={draft.rightRailAdMediaOneUrl} /></label>
+        <label>Right side banner link URL<input onChange={(event) => updateField('rightRailAdMediaTwoUrl', event.target.value)} placeholder="https://..." type="url" value={draft.rightRailAdMediaTwoUrl} /></label>
+        <p className="data-note settings-wide">Each creative is stored in this browser. Animated GIFs keep their animation; keep uploads small to fit local storage.</p>
         <label>Main sponsor ad label<input onChange={(event) => updateField('sponsorLabel', event.target.value)} required value={draft.sponsorLabel} /></label>
+        <label>Izina rya muterankunga mukuru (Kinyarwanda)<input onChange={(event) => updateField('rwSponsorLabel', event.target.value)} value={draft.rwSponsorLabel ?? ''} /></label>
         <label>Sponsor website or social link<input onChange={(event) => updateField('sponsorUrl', event.target.value)} placeholder="https://example.com or social profile" type="url" value={draft.sponsorUrl} /></label>
-        <label>Manual ad revenue estimate (USD)<input min="0" onChange={(event) => updateField('adRevenue', event.target.value)} step="0.01" type="number" value={draft.adRevenue} /></label>
         <label>SEO page title<input onChange={(event) => updateField('seoTitle', event.target.value)} required value={draft.seoTitle} /></label>
+        <label>Umutwe wa SEO (Kinyarwanda)<input onChange={(event) => updateField('rwSeoTitle', event.target.value)} value={draft.rwSeoTitle ?? ''} /></label>
         <label className="settings-wide">SEO meta description<textarea onChange={(event) => updateField('seoDescription', event.target.value)} required rows={3} value={draft.seoDescription} /></label>
+        <label className="settings-wide">Ibisobanuro bya SEO (Kinyarwanda)<textarea onChange={(event) => updateField('rwSeoDescription', event.target.value)} rows={3} value={draft.rwSeoDescription ?? ''} /></label>
         <div className="editor-actions"><button className="green-button" type="submit">Save website settings <span>↗</span></button>{saved && <span className="form-success" role="status">Saved in this browser.</span>}</div>
       </form>
     </section>
   )
 }
 
-function TeamManager({ users, currentUser, onCreateEmployee, onDeleteEmployee, onUpdateEmployee, onSetEmployeePassword }: { users: DashboardUser[]; currentUser: DashboardUser; onCreateEmployee: (name: string, username: string, email: string, role: 'Chief Editor' | 'Journalist', password: string) => Promise<boolean | null>; onDeleteEmployee: (userId: string) => void; onUpdateEmployee: (userId: string, updates: Pick<DashboardUser, 'name' | 'username' | 'email' | 'role'>) => boolean; onSetEmployeePassword: (userId: string, password: string) => Promise<boolean> }) {
+function TeamManager({ users, currentUser, onCreateEmployee, onDeleteEmployee, onUpdateEmployee, onSetEmployeePassword }: { users: DashboardUser[]; currentUser: DashboardUser; onCreateEmployee: (name: string, username: string, email: string, role: 'Chief Editor' | 'Journalist' | 'Web Manager', password: string) => Promise<boolean | null>; onDeleteEmployee: (userId: string) => void; onUpdateEmployee: (userId: string, updates: Pick<DashboardUser, 'name' | 'username' | 'email' | 'role'>) => boolean; onSetEmployeePassword: (userId: string, password: string) => Promise<boolean> }) {
   const [name, setName] = useState('')
   const [username, setUsername] = useState('')
   const [email, setEmail] = useState('')
-  const [role, setRole] = useState<'Chief Editor' | 'Journalist'>('Journalist')
+  const [role, setRole] = useState<'Chief Editor' | 'Journalist' | 'Web Manager'>('Journalist')
   const [password, setPassword] = useState('')
   const [passwordConfirm, setPasswordConfirm] = useState('')
   const [showInitialPassword, setShowInitialPassword] = useState(false)
@@ -3141,14 +3464,14 @@ function TeamManager({ users, currentUser, onCreateEmployee, onDeleteEmployee, o
         <label>Employee name<input autoComplete="off" onChange={(event) => setName(event.target.value)} required value={name} /></label>
         <label>Username<input autoComplete="off" onChange={(event) => setUsername(event.target.value)} required value={username} /></label>
         <label>Email address<input autoComplete="email" onChange={(event) => setEmail(event.target.value)} required type="email" value={email} /></label>
-        <label>Role<select onChange={(event) => setRole(event.target.value as 'Chief Editor' | 'Journalist')} value={role}><option>Journalist</option><option>Chief Editor</option></select></label>
+        <label>Role<select onChange={(event) => setRole(event.target.value as 'Chief Editor' | 'Journalist' | 'Web Manager')} value={role}><option>Journalist</option><option>Chief Editor</option><option>Web Manager</option></select></label>
         <label>Initial password<span className="password-input-wrap"><input autoComplete="new-password" minLength={10} onChange={(event) => setPassword(event.target.value)} required type={showInitialPassword ? 'text' : 'password'} value={password} /><button aria-label={showInitialPassword ? 'Hide initial password' : 'Show initial password'} aria-pressed={showInitialPassword} onClick={() => setShowInitialPassword((visible) => !visible)} type="button">{showInitialPassword ? 'Hide' : 'Show'}</button></span></label>
         <label>Confirm initial password<span className="password-input-wrap"><input autoComplete="new-password" onChange={(event) => setPasswordConfirm(event.target.value)} required type={showInitialPasswordConfirm ? 'text' : 'password'} value={passwordConfirm} /><button aria-label={showInitialPasswordConfirm ? 'Hide initial password confirmation' : 'Show initial password confirmation'} aria-pressed={showInitialPasswordConfirm} onClick={() => setShowInitialPasswordConfirm((visible) => !visible)} type="button">{showInitialPasswordConfirm ? 'Hide' : 'Show'}</button></span></label>
         {error && <p className="login-error" role="alert">{error}</p>}
         {notice && <p className="form-success" role="status">{notice}</p>}
         <button className="green-button" type="submit">Create employee <span>↗</span></button>
       </form>
-      {editingUser && <form className="team-edit-form" onSubmit={saveEmployee}><div className="team-edit-heading"><h3>Edit employee account</h3><button className="plain-button" onClick={() => { setEditingUser(null); setEditingPassword(''); setEditingPasswordConfirm('') }} type="button">Cancel</button></div><label>Employee name<input name="edit-name" required defaultValue={editingUser.name} /></label><label>Username<input name="edit-username" required defaultValue={editingUser.username} /></label><label>Email address<input autoComplete="email" name="edit-email" required type="email" defaultValue={editingUser.email ?? ''} /></label><label>Role<select name="edit-role" defaultValue={editingUser.role}><option>Journalist</option><option>Chief Editor</option></select></label><label>New password (optional)<input autoComplete="new-password" minLength={editingPassword ? 10 : undefined} onChange={(event) => setEditingPassword(event.target.value)} type="password" value={editingPassword} /></label><label>Confirm new password<input autoComplete="new-password" onChange={(event) => setEditingPasswordConfirm(event.target.value)} type="password" value={editingPasswordConfirm} /></label>{error && <p className="login-error" role="alert">{error}</p>}<button className="green-button" type="submit">Save account <span>↗</span></button></form>}
+      {editingUser && <form className="team-edit-form" onSubmit={saveEmployee}><div className="team-edit-heading"><h3>Edit employee account</h3><button className="plain-button" onClick={() => { setEditingUser(null); setEditingPassword(''); setEditingPasswordConfirm('') }} type="button">Cancel</button></div><label>Employee name<input name="edit-name" required defaultValue={editingUser.name} /></label><label>Username<input name="edit-username" required defaultValue={editingUser.username} /></label><label>Email address<input autoComplete="email" name="edit-email" required type="email" defaultValue={editingUser.email ?? ''} /></label><label>Role<select name="edit-role" defaultValue={editingUser.role}><option>Journalist</option><option>Chief Editor</option><option>Web Manager</option></select></label><label>New password (optional)<input autoComplete="new-password" minLength={editingPassword ? 10 : undefined} onChange={(event) => setEditingPassword(event.target.value)} type="password" value={editingPassword} /></label><label>Confirm new password<input autoComplete="new-password" onChange={(event) => setEditingPasswordConfirm(event.target.value)} type="password" value={editingPasswordConfirm} /></label>{error && <p className="login-error" role="alert">{error}</p>}<button className="green-button" type="submit">Save account <span>↗</span></button></form>}
       <div className="team-list-head"><span>EMPLOYEE</span><span>ROLE</span><span>ACCOUNT</span><span>ADMIN ACTIONS</span></div>
       <div className="team-list">
         {users.map((user) => (
@@ -3251,7 +3574,7 @@ function Footer({ noteSent, onNoteSubmit, settings }: { noteSent: boolean; onNot
       <div className="page-width footer-main">
         <div className="footer-brand-block">
           <a className="footer-wordmark" href="#/home">{settings.brandName}<span>ENTERTAINMENT</span></a>
-          <p>Good stories travel.<br />{settings.motto}</p>
+          <p>Good stories travel.<br /><span data-translation-skip>{settings.motto}</span></p>
           <div className="social-links" aria-label="Social media">
             <a aria-label="Instagram" href={settings.socialInstagram} rel="noreferrer" target="_blank" title="Instagram"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle className="social-icon-dot" cx="17.7" cy="6.7" r="1"/></svg></a>
             <a aria-label="YouTube" href={settings.socialYouTube} rel="noreferrer" target="_blank" title="YouTube"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 7.2a2.8 2.8 0 0 0-2-2C17.2 4.7 12 4.7 12 4.7s-5.2 0-7 .5a2.8 2.8 0 0 0-2 2A29 29 0 0 0 2.5 12 29 29 0 0 0 3 16.8a2.8 2.8 0 0 0 2 2c1.8.5 7 .5 7 .5s5.2 0 7-.5a2.8 2.8 0 0 0 2-2 29 29 0 0 0 .5-4.8 29 29 0 0 0-.5-4.8Z"/><path className="social-icon-fill" d="m10 15.5 5-3.5-5-3.5z"/></svg></a>
@@ -3274,7 +3597,7 @@ function Footer({ noteSent, onNoteSubmit, settings }: { noteSent: boolean; onNot
           <a className="footer-email" href={`mailto:${settings.contactEmail}`}>{settings.contactEmail}</a>
         </div>
       </div>
-      <div className="page-width footer-bottom"><span>© {COPYRIGHT_YEAR} {settings.brandName}</span><span>{settings.motto}</span><a href="#/contact">FAQ & contact <span>↗</span></a></div>
+      <div className="page-width footer-bottom"><span>© {COPYRIGHT_YEAR} {settings.brandName}</span><span data-translation-skip>{settings.motto}</span><a href="#/contact">FAQ & contact <span>↗</span></a></div>
     </footer>
   )
 }

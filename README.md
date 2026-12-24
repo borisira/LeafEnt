@@ -24,25 +24,19 @@ npm run preview
 ## Sections
 
 - Home: rotating featured story and previews for News categories, all chart types, LEAF HOT PICKS and Podcast episodes, with advertisement templates between sections and a main sponsor banner before the footer.
-- Charts: Top 10 local songs, local albums, international songs and international albums, plus LEAF HOT PICKS with a genre on every song. Journalists can submit chart entries with cover art and release dates for editor review; chart entries do not link to music platforms.
-- News: local entertainment, international stories and sports. Search published stories by keyword, publication date and category; the header also provides a keyword search. Cards show the title and lead and open a dedicated full-story page. Ad templates include two horizontal banners and two stacked vertical placements on the right.
+- Charts: Top 10 local songs, East African songs, local albums, international songs and international albums, plus LEAF HOT PICKS with a genre on every song. Chart rows can show the previous week's position and whether a song moved up or down. Journalists can submit chart entries with cover art and release dates for editor review; chart entries do not link to music platforms.
+- News: local entertainment, international stories, sports, fashion and culture. Search published stories by keyword, publication date and category; the header also provides a keyword search. Cards show the title and lead and open a dedicated full-story page. Ad templates include two horizontal banners and two stacked vertical placements on the right.
 - Podcast: The LEAF XTRA Podcast, with distinct LEAF Exclusive local-upload and YouTube sections, plus category filtering for Local entertainment, International, Sports, Music and Other. Each episode has an editor-selected category. A main sponsor banner separates the Exclusive and YouTube sections. Empty source sections show clearly labeled layout-preview rows, not playable episodes. Local uploads play only in the on-site player; YouTube videos are embedded and labeled separately. Exclusive episodes include public opinions and feedback saved in this browser.
 - Contact: FAQs, viewer-opinion form, story-tip form with supporting images, social links and footer note form.
 - Dashboard: use the Dashboard link to open sign-in. Admins manage accounts, website settings, viewer opinions and story submissions; Chief Editors can review viewer opinions and story submissions; Journalists manage their own drafts and see feedback on their stories.
 
-Navigation uses hash routes, so the site works on a static host without server-side route configuration. The Kinyarwanda control in the public header opens a status page that says, “Stay Patient. Under construction. Enjoy LEAF Entertainment 😊.” It does not currently translate the pages.
+Navigation uses hash routes, so the site works on a static host without server-side route configuration. The public header language selector switches between English and Kinyarwanda and remembers the selection in this browser. Public page text is translated through the Vercel API proxy; the motto and navigation menus remain in English.
 
-## Kinyarwanda translation service
+## Kinyarwanda translation
 
-The translation API proxy remains available for future use, but the current header control does not call it. If translation is re-enabled, the API key must remain server-side. This project uses a Vercel Function at `api/translate.ts` as a small proxy; do not put the key in Vite environment variables or browser code.
+The Kinyarwanda selector uses a bundled, approved text dictionary in `src/App.tsx`. It does not call Google Translate or another translation API, and it does not require server-side API keys. Dynamic editorial articles remain in their authored language until bilingual article fields are added.
 
-1. In Google Cloud, enable Cloud Translation API, configure billing and quotas, and create an API key restricted to the Translation API.
-2. Deploy the site to Vercel and set the server-side environment variable `GOOGLE_TRANSLATE_API_KEY` in the Vercel project settings. Redeploy after adding or changing the variable.
-3. For local API testing, use the Vercel CLI (`npx vercel dev`) with the variable configured in Vercel's local environment. The regular Vite dev server serves the frontend only and does not provide `/api/translate`.
-
-Google Cloud Translation supports Kinyarwanda with language code `rw`; usage may incur charges. Set provider quotas and monitor usage before making translation available. Static hosting without the Vercel Function cannot serve translations.
-
-Admins can edit the masthead, Home, Charts, Podcast and Contact copy, plus social media destinations and the main sponsor's website or social link, in Website settings. The header ad spans the page width and accepts an animated GIF up to 2 MB; it is stored in this browser. Admins and Chief Editors can download supporting images and locally uploaded videos attached to story tips from the Story submissions inbox; downloads are only available when the browser holding the local upload is accessible.
+Admins can edit the masthead, Home, Charts, Podcast and Contact copy, plus social media destinations and the main sponsor's website or social link, in Website settings. Each non-sponsor ad space has its own image/GIF upload and preview; the header creative is limited to 2 MB and the other creatives to 1 MB. Uploads are stored in this browser. The main sponsor placement remains separate. Admins and Chief Editors can download supporting images and locally uploaded videos attached to story tips from the Story submissions inbox; downloads are only available when the browser holding the local upload is accessible.
 
 ## Prototype content
 
